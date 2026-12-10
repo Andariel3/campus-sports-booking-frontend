@@ -57,11 +57,11 @@ export function BookingVerificationModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && onClose()}>
-      <DialogContent className="max-w-md w-full rounded-3xl p-6 sm:p-7 border border-slate-200/90 bg-white shadow-2xl shadow-slate-900/15 max-h-[92vh] overflow-y-auto">
+      <DialogContent className="max-w-md w-full rounded-3xl p-6 sm:p-7 border border-slate-200/90 bg-card shadow-2xl shadow-slate-900/15 max-h-[92vh] overflow-y-auto">
         {/* Antet Modal conform stilului de confirmare */}
         <DialogHeader className="text-center sm:text-left space-y-1.5 pb-2">
           <div className="flex items-center gap-2.5">
-            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#0F52BA] to-[#1E40AF] text-white flex items-center justify-center shadow-md shadow-[#0F52BA]/25 shrink-0">
+            <div className="h-10 w-10 rounded-2xl bg-ink text-white flex items-center justify-center shrink-0">
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div>
@@ -81,7 +81,7 @@ export function BookingVerificationModal({
             {/* Rând Facilitate */}
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/70">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-9 w-9 rounded-xl bg-blue-50 text-[#0F52BA] flex items-center justify-center shrink-0 border border-blue-100">
+                <div className="h-9 w-9 rounded-xl bg-primary/8 text-primary flex items-center justify-center shrink-0 border border-primary/15">
                   <Dumbbell className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
@@ -102,7 +102,7 @@ export function BookingVerificationModal({
             <div className="space-y-2.5 text-xs text-slate-600">
               <div className="flex items-center justify-between py-1">
                 <span className="flex items-center gap-2 text-slate-500 font-medium">
-                  <Calendar className="h-4 w-4 text-[#0F52BA]" />
+                  <Calendar className="h-4 w-4 text-primary" />
                   Data programată
                 </span>
                 <span className="font-bold text-slate-900 capitalize text-right">
@@ -112,7 +112,7 @@ export function BookingVerificationModal({
 
               <div className="flex items-center justify-between py-1 border-t border-slate-200/60">
                 <span className="flex items-center gap-2 text-slate-500 font-medium">
-                  <Clock className="h-4 w-4 text-[#0F52BA]" />
+                  <Clock className="h-4 w-4 text-primary" />
                   Interval orar
                 </span>
                 <div className="flex items-center gap-1.5 font-bold text-slate-900">
@@ -125,7 +125,7 @@ export function BookingVerificationModal({
 
               <div className="flex items-center justify-between py-1 border-t border-slate-200/60">
                 <span className="flex items-center gap-2 text-slate-500 font-medium">
-                  <CreditCard className="h-4 w-4 text-[#0F52BA]" />
+                  <CreditCard className="h-4 w-4 text-primary" />
                   Status plată
                 </span>
                 <span className="font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full text-[11px]">
@@ -135,7 +135,7 @@ export function BookingVerificationModal({
             </div>
 
             {/* Sumar Total de achitat */}
-            <div className="mt-2 pt-3 border-t border-slate-200/80 flex items-center justify-between bg-white -mx-4 -mb-4 p-4 rounded-b-2xl">
+            <div className="mt-2 pt-3 border-t border-slate-200/80 flex items-center justify-between bg-card -mx-4 -mb-4 p-4 rounded-b-2xl">
               <div>
                 <span className="text-xs font-semibold text-slate-500 block">Total de achitat</span>
                 <span className="text-[10px] text-slate-400">
@@ -143,7 +143,7 @@ export function BookingVerificationModal({
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-2xl font-black text-[#0F52BA] tracking-tight">
+                <span className="text-2xl font-black text-primary tracking-tight">
                   {totalPrice} lei
                 </span>
               </div>
@@ -151,13 +151,13 @@ export function BookingVerificationModal({
           </div>
 
           {/* Indicator Limită lunară conform wireframe */}
-          <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100/90 text-xs text-blue-950 space-y-2">
+          <div className="p-3.5 rounded-2xl bg-primary/8 border border-primary/15 text-xs text-ink space-y-2">
             <div className="flex items-center justify-between font-bold">
-              <span className="flex items-center gap-1.5 text-blue-900">
+              <span className="flex items-center gap-1.5 text-ink">
                 <Sparkles className="h-4 w-4 text-amber-500" />
                 Limita ta lunară de rezervări
               </span>
-              <span className="font-mono text-xs font-black text-[#0F52BA]">
+              <span className="font-mono text-xs font-black text-primary">
                 {studentReservationsCount}/3 → {nextCount}/{maxMonthlyLimit}
               </span>
             </div>
@@ -165,12 +165,12 @@ export function BookingVerificationModal({
             {/* Bară de progres */}
             <div className="w-full bg-blue-200/60 rounded-full h-2 overflow-hidden">
               <div
-                className="bg-[#0F52BA] h-2 rounded-full transition-all duration-300"
+                className="bg-primary h-2 rounded-full transition-all duration-300"
                 style={{ width: `${(nextCount / maxMonthlyLimit) * 100}%` }}
               />
             </div>
 
-            <p className="text-[11px] text-blue-800/80 leading-relaxed">
+            <p className="text-[11px] text-primary-hover/80 leading-relaxed">
               Aceasta va fi a {nextCount}-a rezervare din {maxMonthlyLimit} permise pentru studenți în luna curentă.
             </p>
           </div>
@@ -178,7 +178,7 @@ export function BookingVerificationModal({
           {/* Reguli importante - De reținut */}
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 space-y-1.5">
             <div className="flex items-center gap-1.5 font-bold text-slate-900 text-xs">
-              <Info className="h-4 w-4 text-[#0F52BA]" />
+              <Info className="h-4 w-4 text-primary" />
               <span>De reținut înainte de confirmare</span>
             </div>
             <ul className="space-y-1 pl-1 text-slate-600 leading-relaxed">
@@ -202,7 +202,7 @@ export function BookingVerificationModal({
               type="button"
               onClick={onConfirm}
               disabled={isSubmitting}
-              className="w-full h-12 rounded-xl bg-gradient-to-r from-[#0F52BA] to-[#1E40AF] hover:from-[#0d469e] hover:to-[#17328c] text-white font-bold text-sm shadow-md shadow-[#0F52BA]/25 hover:shadow-lg hover:shadow-[#0F52BA]/30 active:scale-[0.99] transition-all"
+              className="w-full h-12 rounded-xl bg-ink hover:bg-ink/88 press text-white font-bold text-sm hover:shadow-lg hover:shadow-primary/30 active:scale-[0.99] transition-all"
             >
               {isSubmitting ? (
                 <>

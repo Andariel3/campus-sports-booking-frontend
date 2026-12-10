@@ -126,14 +126,14 @@ export default function FacilitiesPage() {
     : "Andrei";
 
   return (
-    <div className="w-full bg-[#F8FAFC]">
+    <div className="w-full bg-background">
       {/* ───── Secțiune Antet & Salut (Conform Wireframe W2) ───── */}
-      <section className="bg-white border-b border-border/70 py-6 px-4 sm:px-6 lg:px-8">
+      <section className="bg-card border-b border-border/70 py-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-[#0F52BA]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/8 text-primary">
                   <Sparkles className="h-3 w-3" />
                   Baza Sportivă Universitară
                 </span>
@@ -171,7 +171,7 @@ export default function FacilitiesPage() {
                     onClick={() => setSelectedTab(tab.id)}
                     className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 shrink-0 ${
                       isActive
-                        ? "bg-[#0F52BA] text-white shadow-sm shadow-[#0F52BA]/25"
+                        ? "bg-primary text-white shadow-sm shadow-primary/25"
                         : "bg-slate-100 text-muted-foreground hover:bg-slate-200 hover:text-foreground"
                     }`}
                   >
@@ -198,7 +198,7 @@ export default function FacilitiesPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="h-9 px-3 pr-8 rounded-xl bg-slate-50 border border-border text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-[#0F52BA] cursor-pointer appearance-none"
+                  className="h-9 px-3 pr-8 rounded-xl bg-slate-50 border border-border text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer appearance-none"
                 >
                   <option value="default">Sortare: Implicit</option>
                   <option value="price-asc">Preț: Crescător</option>
@@ -248,7 +248,7 @@ export default function FacilitiesPage() {
 
         {/* Stare Eroare */}
         {isError && (
-          <div className="p-8 text-center rounded-2xl bg-white border border-border shadow-xs max-w-md mx-auto space-y-3">
+          <div className="p-8 text-center rounded-2xl bg-card border border-border shadow-xs max-w-md mx-auto space-y-3">
             <AlertCircle className="h-10 w-10 text-rose-500 mx-auto" />
             <h3 className="text-base font-bold text-foreground">Nu s-au putut încărca facilitățile</h3>
             <p className="text-xs text-muted-foreground">
@@ -262,7 +262,7 @@ export default function FacilitiesPage() {
 
         {/* Stare Gol (Empty State) */}
         {!isLoading && !isError && filteredResources.length === 0 && (
-          <div className="p-12 text-center rounded-2xl bg-white border border-border shadow-xs max-w-md mx-auto space-y-3">
+          <div className="p-12 text-center rounded-2xl bg-card border border-border shadow-xs max-w-md mx-auto space-y-3">
             <Dumbbell className="h-10 w-10 text-muted-foreground/50 mx-auto" />
             <h3 className="text-base font-bold text-foreground">Nicio facilitate găsită</h3>
             <p className="text-xs text-muted-foreground">
@@ -297,7 +297,7 @@ export default function FacilitiesPage() {
               return (
                 <Card
                   key={facility.id}
-                  className="rounded-2xl overflow-hidden border border-border/80 bg-white shadow-xs hover:shadow-md transition-all duration-200 flex flex-col group"
+                  className="rounded-2xl overflow-hidden border border-border/80 bg-card shadow-xs hover:shadow-md transition-all duration-200 flex flex-col group"
                 >
                   {/* Imagine cu overlay și badge-uri semantice */}
                   <div className="relative aspect-16/10 w-full overflow-hidden bg-slate-100">
@@ -320,7 +320,7 @@ export default function FacilitiesPage() {
                     <button
                       type="button"
                       onClick={() => setActiveFacility(facility)}
-                      className="absolute top-3 right-3 p-1.5 rounded-full bg-white/90 text-slate-700 hover:bg-white shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F52BA]"
+                      className="absolute top-3 right-3 p-1.5 rounded-full bg-white/90 text-slate-700 hover:bg-card shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       title="Detalii facilitate"
                       aria-label={`Detalii despre ${facility.name}`}
                     >
@@ -332,7 +332,7 @@ export default function FacilitiesPage() {
                   <CardContent className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-lg font-bold tracking-tight text-foreground group-hover:text-[#0F52BA] transition-colors">
+                        <h3 className="text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
                           {facility.name}
                         </h3>
                       </div>
@@ -342,13 +342,13 @@ export default function FacilitiesPage() {
 
                       <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1.5">
                         <span className="flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5 text-[#0F52BA]" />
+                          <Clock className="h-3.5 w-3.5 text-primary" />
                           {facility.openHour && facility.closeHour
                             ? `${facility.openHour} – ${facility.closeHour}`
                             : "08:00 – 22:00"}
                         </span>
                         <span className="flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5 text-[#0F52BA]" />
+                          <MapPin className="h-3.5 w-3.5 text-primary" />
                           Baza USV
                         </span>
                       </div>
@@ -385,7 +385,7 @@ export default function FacilitiesPage() {
                         <Button
                           asChild
                           size="sm"
-                          className="rounded-xl bg-[#0F52BA] hover:bg-[#1E40AF] text-white font-semibold px-4 text-xs sm:text-sm shadow-xs transition-colors"
+                          className="rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold px-4 text-xs sm:text-sm shadow-xs transition-colors"
                         >
                           <Link to={`/rezerva/${facility.id}`}>
                             Rezervă
@@ -404,10 +404,10 @@ export default function FacilitiesPage() {
       {/* ───── Modal Detalii Facilitate ───── */}
       <Dialog open={Boolean(activeFacility)} onOpenChange={(open) => !open && setActiveFacility(null)}>
         {activeFacility && (
-          <DialogContent className="max-w-md w-full rounded-3xl p-6 sm:p-7 bg-white border border-slate-200/90 shadow-2xl shadow-slate-900/15">
+          <DialogContent className="max-w-md w-full rounded-3xl p-6 sm:p-7 bg-card border border-slate-200/90 shadow-2xl shadow-slate-900/15">
             <DialogHeader className="text-left space-y-1.5 pb-1">
               <div className="flex items-center gap-2">
-                <Badge variant="secondary" className="bg-blue-50 text-[#0F52BA] border border-blue-100 font-bold text-xs uppercase px-2.5 py-0.5">
+                <Badge variant="secondary" className="bg-primary/8 text-primary border border-primary/15 font-bold text-xs uppercase px-2.5 py-0.5">
                   {activeFacility.sport}
                 </Badge>
                 <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-semibold px-2.5 py-0.5">
@@ -418,7 +418,7 @@ export default function FacilitiesPage() {
                 {activeFacility.name}
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-[#0F52BA] shrink-0" />
+                <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>Baza Sportivă USV · {getFacilitySubtitle(activeFacility.sport, activeFacility.description)}</span>
               </DialogDescription>
             </DialogHeader>
@@ -437,7 +437,7 @@ export default function FacilitiesPage() {
               {/* Detalii / Facilități */}
               <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-1 text-xs text-slate-600">
                 <div className="font-bold text-slate-900 flex items-center gap-1.5 text-xs">
-                  <Sparkles className="h-4 w-4 text-[#0F52BA]" />
+                  <Sparkles className="h-4 w-4 text-primary" />
                   <span>Dotări & Caracteristici</span>
                 </div>
                 <p className="text-[11px] text-slate-600 leading-relaxed pl-1">
@@ -451,7 +451,7 @@ export default function FacilitiesPage() {
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                   <span className="text-slate-500 font-medium flex items-center gap-1.5 text-[11px]">
-                    <Clock className="h-3.5 w-3.5 text-[#0F52BA]" />
+                    <Clock className="h-3.5 w-3.5 text-primary" />
                     Program zilnic
                   </span>
                   <span className="font-bold text-slate-900 mt-1 block text-sm">
@@ -462,10 +462,10 @@ export default function FacilitiesPage() {
                 </div>
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                   <span className="text-slate-500 font-medium flex items-center gap-1.5 text-[11px]">
-                    <CreditCard className="h-3.5 w-3.5 text-[#0F52BA]" />
+                    <CreditCard className="h-3.5 w-3.5 text-primary" />
                     Tarif orar
                   </span>
-                  <span className="font-black text-[#0F52BA] mt-1 block text-sm">
+                  <span className="font-black text-primary mt-1 block text-sm">
                     {activeFacility.pricePerHour} lei / oră
                   </span>
                 </div>
@@ -482,7 +482,7 @@ export default function FacilitiesPage() {
                 </Button>
                 <Button
                   asChild
-                  className="flex-1 rounded-xl bg-gradient-to-r from-[#0F52BA] to-[#1E40AF] hover:from-[#0d469e] hover:to-[#17328c] text-white text-xs h-11 font-bold shadow-md shadow-[#0F52BA]/25"
+                  className="flex-1 rounded-xl bg-ink hover:bg-ink/88 press text-white text-xs h-11 font-bold"
                 >
                   <Link
                     to={`/rezerva/${activeFacility.id}`}

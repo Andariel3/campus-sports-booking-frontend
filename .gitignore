@@ -18,3 +18,7 @@ playwright-report/
 # Mediu
 .env.*.local
 
+
+# Cypress
+cypress/screenshots/
+cypress/videos/

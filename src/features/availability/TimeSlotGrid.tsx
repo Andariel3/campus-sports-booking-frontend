@@ -58,7 +58,7 @@ function SlotButton({ slot, isSelected, onSelectSlot }: SlotButtonProps) {
         "relative flex min-h-[64px] select-none flex-col items-center justify-center rounded-2xl border p-3 transition-all duration-150 touch-manipulation",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
         isSelected
-          ? "border-primary bg-primary font-bold text-primary-foreground shadow-md shadow-primary/30 motion-safe:scale-[1.02]"
+          ? "border-primary bg-primary font-bold text-primary-foreground motion-safe:scale-[1.02]"
           : isAvailable
             ? "cursor-pointer border-emerald-300 bg-emerald-50/70 font-semibold text-emerald-800 shadow-2xs hover:border-emerald-500 hover:bg-emerald-100"
             : isOccupied

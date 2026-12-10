@@ -5,7 +5,7 @@
 #     campus-sports-booking-frontend/   <- rulați de aici
 #
 # PowerShell:  $env:POSTGRES_PASSWORD = "o-parola-locala"; docker compose up -d --build
-# Aplicația:   http://localhost:8080   (API prin proxy pe /api/v1)
+# Aplicația:   http://localhost:8280   (API prin proxy pe /api/v1)
 name: campus-sports-booking
 
 include:
@@ -16,6 +16,6 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "8280:80"
     depends_on:
       - backend

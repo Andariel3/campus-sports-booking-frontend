@@ -16,8 +16,8 @@ export default defineConfig({
         name: "USV Sport · Campus Sports Booking",
         short_name: "USV Sport",
         description: "Platforma oficială de rezervări pentru baza sportivă a Universității Ștefan cel Mare din Suceava.",
-        theme_color: "#0F52BA",
-        background_color: "#F8FAFC",
+        theme_color: "#ffffff",
+        background_color: "#ffffff",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
@@ -48,11 +48,11 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    port: 8200,
     host: true,
     proxy: {
       "/api": {
-        target: process.env.VITE_API_URL || "http://localhost:8000",
+        target: process.env.VITE_API_URL || "http://localhost:8210",
         changeOrigin: true,
       },
     },

@@ -1,0 +1,70 @@
+﻿Folder,Title,Precondition,Steps,Expected Result,Priority
+Autentificare/Login,Login cu date valide,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Deschide /login
+2. Introdu un email instituțional valid și parola corectă
+3. Apasă butonul de autentificare",Utilizatorul este autentificat și redirecționat în aplicație; numele/rolul apare în header.,High
+Autentificare/Login,Login cu parolă greșită,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Deschide /login
+2. Introdu un email existent și o parolă greșită
+3. Trimite formularul",Apare un mesaj de eroare; utilizatorul rămâne pe /login.,High
+Autentificare/Login,Login cu câmpuri goale,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Deschide /login
+2. Apasă butonul de autentificare fără să completezi nimic",Apar mesajele „Introdu adresa de email instituțională” și „Introdu parola”; nu se trimite cererea.,Medium
+Autentificare/Login,Login cu email în format invalid,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Deschide /login
+2. Introdu „abc” la email și orice parolă
+3. Trimite formularul",Apare mesajul „Formatul adresei de email este invalid”.,Medium
+Autentificare/Login,Login cu cont blocat,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat. Există un cont blocat.","1. Deschide /login
+2. Autentifică-te cu contul blocat",Autentificarea este refuzată cu un mesaj că contul este blocat.,Medium
+Autentificare/Login,Sesiune expirată redirecționează la login,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student.","1. Șterge/invalidează tokenul (sau așteaptă expirarea de 60 min)
+2. Navighează la /rezervarile-mele",Utilizatorul este trimis la /login?expirat=1 cu mesaj de sesiune expirată.,Medium
+Autentificare/Login,Logout,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student.","1. Apasă butonul de deconectare din header
+2. Încearcă să accesezi /profil","După logout, /profil redirecționează la /login.",High
+Autentificare/Înregistrare,Înregistrare student cu date valide,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Deschide /inregistrare
+2. Completează nume, prenume, email @student.usv.ro nou, parolă de min. 8 caractere și confirmarea
+3. Bifează acordul cu regulamentul
+4. Trimite formularul",Contul este creat; rolul afișat este Student (limită de 3 rezervări / lună).,High
+Autentificare/Înregistrare,Înregistrare profesor cu email @usm.ro,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Deschide /inregistrare
+2. Completează formularul cu un email @usm.ro nou
+3. Trimite formularul",Contul este creat cu rolul Cadru didactic (fără limită lunară).,Medium
+Autentificare/Înregistrare,Email din alt domeniu este respins,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Deschide /inregistrare
+2. Introdu un email @gmail.com
+3. Trimite formularul",Apare mesajul „Sunt permise doar adrese instituționale (@student.usv.ro sau @usm.ro)”.,High
+Autentificare/Înregistrare,Parolă prea scurtă,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Deschide /inregistrare
+2. Introdu o parolă de 5 caractere
+3. Trimite formularul",Apare mesajul „Parola trebuie să conțină cel puțin 8 caractere”.,Medium
+Autentificare/Înregistrare,Parolele nu coincid,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Deschide /inregistrare
+2. Introdu parole diferite în Parolă și Confirmare
+3. Trimite formularul",Apare mesajul „Parolele introduse nu coincid”.,Medium
+Autentificare/Înregistrare,Regulamentul nebifat,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Completează corect formularul de înregistrare fără să bifezi acordul
+2. Trimite formularul",Apare mesajul „Trebuie să fii de acord cu regulamentul bazei sportive”.,Low
+Autentificare/Înregistrare,Email deja înregistrat,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.",1. Înregistrează-te cu un email care există deja,Apare un mesaj de eroare că emailul este deja folosit.,Medium
+Acces pe roluri,Pagină protejată fără autentificare,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Utilizator neautentificat.","1. Accesează direct /rezerva, /rezervarile-mele, /profil",Fiecare rută redirecționează la /login.,High
+Acces pe roluri,Student nu are acces la /admin,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student.",1. Accesează direct /admin,Accesul este refuzat (redirect); panoul de administrare nu se afișează.,High
+Acces pe roluri,Administrator are acces la /admin,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca administrator.",1. Accesează /admin,Se afișează panoul de administrare.,High
+Acces pe roluri,Utilizator autentificat nu poate deschide /login,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student.",1. Accesează /login sau /inregistrare,Utilizatorul este redirecționat în aplicație.,Low
+Acces pe roluri,Redirect /dashboard și /facilities,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student.","1. Accesează /dashboard (ca admin)
+2. Accesează /facilities",/dashboard duce la /admin; /facilities duce la /facilitati.,Low
+Facilități,Listarea facilităților,"Aplicația rulează (frontend http://localhost:5173, backend pornit).",1. Deschide /facilitati,Se afișează lista facilităților cu nume și preț pe oră; fără erori.,High
+Rezervări,Afișare disponibilitate pe zile,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student.","1. Deschide /rezerva și alege o facilitate
+2. Alege o zi din bara de date","Grila de intervale arată sloturi libere, ocupate și în mentenanță, cu filtre pe perioade (inclusiv Seară).",High
+Rezervări,Creare rezervare,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student. Studentul are sub 3 rezervări luna aceasta.","1. Alege o facilitate, o zi și un interval liber
+2. Verifică sumarul (durată × preț/oră)
+3. Confirmă rezervarea","Rezervarea este creată, apare confirmarea și apare în /rezervarile-mele.",High
+Rezervări,Limită de 3 rezervări pe lună pentru student,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student. Studentul are deja 3 rezervări luna aceasta.",1. Încearcă să faci o a 4-a rezervare,Apare mesajul „Ai atins limita de 3 rezervări în această lună.”; rezervarea nu se creează.,High
+Rezervări,Profesorul nu are limită lunară,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca profesor cu 3+ rezervări.",1. Creează încă o rezervare,Rezervarea este creată fără mesaj de limită.,Medium
+Rezervări,Slot ocupat nu poate fi rezervat,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student.",1. Încearcă să selectezi un interval marcat ocupat,Intervalul nu poate fi selectat/rezervat.,Medium
+Rezervările mele,Anulare cu peste 2 ore înainte,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student. Există o rezervare care începe peste mai mult de 2 ore.","1. Deschide /rezervarile-mele
+2. Apasă Anulează și confirmă",Apare „Rezervarea a fost anulată cu succes.” și statusul devine ANULATA.,High
+Rezervările mele,Anulare cu mai puțin de 2 ore înainte,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student. Există o rezervare care începe în mai puțin de 2 ore.","1. Deschide /rezervarile-mele
+2. Încearcă anularea",Apare avertismentul că doar administratorul mai poate anula; anularea este blocată.,High
+Profil,Vizualizare profil,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca student.",1. Deschide /profil,"Se afișează numele, emailul, rolul și numărul de rezervări din luna curentă.",Medium
+Administrare,Listă rezervări în admin,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca administrator.","1. Deschide /admin, secțiunea rezervări",Se afișează rezervările tuturor utilizatorilor.,High
+Administrare,Marcare plată achitată,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca administrator.","1. La o rezervare NEACHITATA, schimbă plata în ACHITATA",Mesaj de succes; statusul plății se actualizează.,Medium
+Administrare,Înregistrare neprezentare,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca administrator.","1. La o rezervare, marchează neprezentarea",Apare „Neprezentarea a fost înregistrată...”; statusul devine NEPREZENTARE.,Medium
+Administrare,Anulare rezervare de către admin,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca administrator.",1. Anulează o rezervare din panoul admin (inclusiv cu sub 2 ore înainte),Apare „Rezervarea a fost anulată.”,Medium
+Administrare,Deblocare utilizator,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca administrator. Există un utilizator blocat.","1. În lista de utilizatori, apasă Deblochează",Mesaj de succes „Contul utilizatorului ... a fost deblocat.”; cardul nu mai e marcat roșu.,Medium
+Administrare,Blocare interval pentru mentenanță,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca administrator.","1. Deschide fereastra de mentenanță
+2. Alege facilitatea și intervalul
+3. Salvează",Apare „Intervalul a fost blocat pentru mentenanță!”; slotul apare în mentenanță. NOTĂ: endpoint-ul /maintenance-blocks lipsește momentan în backend — testul va eșua.,Medium
+Administrare,Raport lunar,"Aplicația rulează (frontend http://localhost:5173, backend pornit). Autentificat ca administrator.","1. Deschide raportul lunar din panoul admin
+2. Alege o lună",Raportul se afișează fără erori.,Low
+General,Rută inexistentă,"Aplicația rulează (frontend http://localhost:5173, backend pornit).",1. Accesează /pagina-care-nu-exista,Se afișează pagina de fallback / 404.,Low
+General,Afișare pe mobil,"Aplicația rulează (frontend http://localhost:5173, backend pornit).","1. Deschide aplicația în modul mobil (DevTools, 375px)
+2. Parcurge login, facilități, rezervare","Interfața este utilizabilă, fără elemente suprapuse sau tăiate.",Low

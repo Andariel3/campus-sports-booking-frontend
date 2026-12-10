@@ -172,7 +172,7 @@ export function BookingPage() {
         <p className="text-sm text-muted-foreground">
           Nu am putut identifica terenul sau bazinul solicitat.
         </p>
-        <Button asChild className="rounded-xl bg-[#0F52BA]">
+        <Button asChild className="rounded-xl bg-primary">
           <Link to="/">Înapoi la facilități</Link>
         </Button>
       </div>
@@ -182,13 +182,13 @@ export function BookingPage() {
   const image = getSportImage(facility.sport, facility.type);
 
   return (
-    <div className="w-full bg-[#F8FAFC] pb-12">
+    <div className="w-full bg-background pb-12">
       {/* ───── Antet Navigare Înapoi conform Wireframe W3 ───── */}
-      <div className="bg-white border-b border-border/80 sticky top-16 z-30">
+      <div className="bg-card border-b border-border/80 sticky top-16 z-30">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-[#0F52BA] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-primary transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Înapoi</span>
@@ -196,7 +196,7 @@ export function BookingPage() {
           <span className="text-sm font-bold text-foreground">
             {facility.name}
           </span>
-          <Badge variant="secondary" className="bg-blue-50 text-[#0F52BA] font-bold text-xs uppercase">
+          <Badge variant="secondary" className="bg-primary/8 text-primary font-bold text-xs uppercase">
             {facility.sport}
           </Badge>
         </div>
@@ -204,7 +204,7 @@ export function BookingPage() {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Banner Facilitate */}
-        <Card className="rounded-2xl overflow-hidden border border-border/80 bg-white shadow-xs">
+        <Card className="rounded-2xl overflow-hidden border border-border/80 bg-card shadow-xs">
           <div className="relative h-44 sm:h-52 w-full overflow-hidden">
             <img
               src={image}
@@ -259,7 +259,7 @@ export function BookingPage() {
         )}
 
         {/* ───── Secțiunea Alege Ziua conform Wireframe W3 ───── */}
-        <Card className="rounded-2xl border border-border/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+        <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
               Alege ziua
@@ -284,7 +284,7 @@ export function BookingPage() {
         </Card>
 
         {/* ───── Secțiunea Grila de Intervale Orare ───── */}
-        <Card className="rounded-2xl border border-border/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+        <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-4">
           <div>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-foreground">Intervale orare</h3>
@@ -304,7 +304,7 @@ export function BookingPage() {
                   title="Actualizează acum orarul"
                   aria-label="Actualizează acum orarul"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${isFetchingSlots ? "animate-spin text-[#0F52BA]" : ""}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 ${isFetchingSlots ? "animate-spin text-primary" : ""}`} />
                 </Button>
               </div>
             </div>
@@ -322,7 +322,7 @@ export function BookingPage() {
         </Card>
 
         {/* ───── Panoul Sumar Rezervare conform Wireframe W3 ───── */}
-        <Card className="rounded-2xl border border-border/80 bg-white p-5 sm:p-6 shadow-xs">
+        <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs">
           <CardContent className="p-0 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/60">
               <div>
@@ -336,7 +336,7 @@ export function BookingPage() {
 
               <div className="sm:text-right">
                 <span className="text-xs text-muted-foreground block font-medium">Total (plata la recepție)</span>
-                <span className="text-xl sm:text-2xl font-black text-[#0F52BA]">
+                <span className="text-xl sm:text-2xl font-black text-primary">
                   {selectedSlot ? `${totalPrice} lei` : "—"}
                 </span>
               </div>
@@ -356,7 +356,7 @@ export function BookingPage() {
             <Button
               onClick={handleOpenVerification}
               disabled={!selectedSlot || isLimitReached || isBlocked}
-              className="w-full h-12 rounded-xl bg-[#0F52BA] hover:bg-[#1E40AF] text-white font-bold text-sm shadow-md shadow-[#0F52BA]/20 transition-all disabled:opacity-50"
+              className="w-full h-12 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm transition-all disabled:opacity-50"
             >
               Confirmă rezervarea
             </Button>

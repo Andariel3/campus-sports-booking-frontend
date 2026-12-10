@@ -139,13 +139,13 @@ export function AdminBookingsList({
     <div className="space-y-6">
       {/* ───── KPI-URI ZILNICE (Wireframe W6) ───── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <Card className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+        <Card className="rounded-2xl border border-slate-200/90 bg-card p-4 shadow-xs">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
             Rezervări azi
           </span>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl sm:text-3xl font-black text-slate-900">{kpis.totalDay}</span>
-            <span className="text-xs text-blue-600 font-semibold bg-blue-50 px-2 py-0.5 rounded-full">
+            <span className="text-xs text-primary font-semibold bg-primary/8 px-2 py-0.5 rounded-full">
               {filteredReservations.length} afișate
             </span>
           </div>
@@ -189,11 +189,11 @@ export function AdminBookingsList({
       </div>
 
       {/* ───── BARA DE FILTRE ȘI ACȚIUNI RAPIDE ADMIN (Wireframe W6) ───── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-card p-4 rounded-2xl border border-slate-200/90 shadow-xs">
         {/* Filtre: Dată & Facilitate & Căutare */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5">
-            <Calendar className="h-4 w-4 text-[#0F52BA]" />
+            <Calendar className="h-4 w-4 text-primary" />
             <Input
               type="date"
               value={selectedDate}
@@ -237,7 +237,7 @@ export function AdminBookingsList({
             className="h-9 text-xs text-slate-600 rounded-xl"
             title="Reîmprospătează"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isRefetching ? "animate-spin text-[#0F52BA]" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${isRefetching ? "animate-spin text-primary" : ""}`} />
           </Button>
         </div>
 
@@ -261,7 +261,7 @@ export function AdminBookingsList({
               type="button"
               size="sm"
               onClick={onOpenReportModal}
-              className="h-9 text-xs font-semibold rounded-xl bg-[#0F52BA] hover:bg-[#1E40AF] text-white shadow-xs"
+              className="h-9 text-xs font-semibold rounded-xl bg-primary hover:bg-primary-hover text-white shadow-xs"
             >
               <DollarSign className="h-3.5 w-3.5 mr-1" />
               Raport lunar
@@ -275,7 +275,7 @@ export function AdminBookingsList({
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <span>Rezervările zilei:</span>
-            <span className="text-[#0F52BA] capitalize font-extrabold">
+            <span className="text-primary capitalize font-extrabold">
               {format(new Date(selectedDate), "EEEE, d MMMM yyyy", { locale: ro })}
             </span>
           </h3>
@@ -285,12 +285,12 @@ export function AdminBookingsList({
         </div>
 
         {isLoading ? (
-          <div className="p-8 text-center bg-white rounded-2xl border border-slate-200">
-            <Loader2 className="h-6 w-6 animate-spin text-[#0F52BA] mx-auto mb-2" />
+          <div className="p-8 text-center bg-card rounded-2xl border border-slate-200">
+            <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto mb-2" />
             <p className="text-xs text-slate-500">Se încarcă rezervările...</p>
           </div>
         ) : filteredReservations.length === 0 ? (
-          <Card className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center space-y-2">
+          <Card className="rounded-2xl border border-dashed border-slate-300 bg-card p-8 text-center space-y-2">
             <Calendar className="h-8 w-8 text-slate-300 mx-auto" />
             <h4 className="text-sm font-bold text-slate-800">Nicio rezervare în această zi</h4>
             <p className="text-xs text-slate-400">
@@ -310,12 +310,12 @@ export function AdminBookingsList({
               return (
                 <Card
                   key={reservation.id}
-                  className={`rounded-2xl border bg-white p-4 shadow-2xs transition-all ${
+                  className={`rounded-2xl border bg-card p-4 shadow-2xs transition-all ${
                     isCancelled
                       ? "border-slate-200 opacity-60 bg-slate-50/50"
                       : isNoShow
                         ? "border-rose-200 bg-rose-50/30"
-                        : "border-slate-200 hover:border-blue-200"
+                        : "border-slate-200 hover:border-primary/25"
                   }`}
                 >
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -335,7 +335,7 @@ export function AdminBookingsList({
 
                       <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-600">
                         <span className="flex items-center gap-1 font-semibold text-slate-800">
-                          <Dumbbell className="h-3.5 w-3.5 text-[#0F52BA]" />
+                          <Dumbbell className="h-3.5 w-3.5 text-primary" />
                           {reservation.resourceName || "Facilitate USV"}
                         </span>
                         <span className="text-slate-300">•</span>
@@ -344,7 +344,7 @@ export function AdminBookingsList({
                           {timeFormatted}
                         </span>
                         <span className="text-slate-300">•</span>
-                        <span className="font-bold text-[#0F52BA]">
+                        <span className="font-bold text-primary">
                           {reservation.amount || reservation.totalPrice} lei
                         </span>
                       </div>

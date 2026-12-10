@@ -51,7 +51,7 @@ export function CancelReservationModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && onClose()}>
-      <DialogContent className="max-w-md w-full rounded-3xl p-6 border border-slate-200 bg-white shadow-xl">
+      <DialogContent className="max-w-md w-full rounded-3xl p-6 border border-slate-200 bg-card shadow-xl">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="text-xl font-bold tracking-tight text-slate-900">
             Anulezi rezervarea?
@@ -72,7 +72,7 @@ export function CancelReservationModal({
           {/* Card sumar rezervare */}
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
             <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <Dumbbell className="h-4 w-4 text-[#0F52BA]" />
+              <Dumbbell className="h-4 w-4 text-primary" />
               <span>{reservation.resourceName || reservation.resource?.name || "Facilitate USV"}</span>
               <span className="text-xs font-mono font-medium text-slate-400 ml-auto">
                 #USV-{reservation.id}
@@ -82,14 +82,14 @@ export function CancelReservationModal({
             <div className="text-xs text-slate-600 space-y-1 pt-1 border-t border-slate-200/60">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-slate-500">
-                  <Calendar className="h-3.5 w-3.5 text-[#0F52BA]" />
+                  <Calendar className="h-3.5 w-3.5 text-primary" />
                   Data:
                 </span>
                 <span className="font-semibold text-slate-800 capitalize">{dateFormatted}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-slate-500">
-                  <Clock className="h-3.5 w-3.5 text-[#0F52BA]" />
+                  <Clock className="h-3.5 w-3.5 text-primary" />
                   Interval:
                 </span>
                 <span className="font-semibold text-slate-800">{timeFormatted}</span>

@@ -42,7 +42,7 @@ export function BookingConfirmationView({
       <div>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0F52BA] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Înapoi la facilități</span>
@@ -73,12 +73,12 @@ export function BookingConfirmationView({
       </div>
 
       {/* Cardul cu detaliile rezervării conform Wireframe W4 */}
-      <Card className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-lg shadow-slate-200/50 space-y-5">
+      <Card className="rounded-3xl border border-slate-200/90 bg-card p-6 sm:p-7 shadow-lg shadow-slate-200/50 space-y-5">
         <div className="space-y-3 divide-y divide-slate-100 text-xs sm:text-sm">
           {/* Facilitate */}
           <div className="flex items-center justify-between pb-2">
             <span className="text-slate-500 font-medium flex items-center gap-2">
-              <Dumbbell className="h-4 w-4 text-[#0F52BA]" />
+              <Dumbbell className="h-4 w-4 text-primary" />
               Facilitate
             </span>
             <div className="text-right">
@@ -90,7 +90,7 @@ export function BookingConfirmationView({
           {/* Data */}
           <div className="py-2.5 flex items-center justify-between">
             <span className="text-slate-500 font-medium flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[#0F52BA]" />
+              <Calendar className="h-4 w-4 text-primary" />
               Data
             </span>
             <span className="font-bold text-slate-900 capitalize">{dateFormatted}</span>
@@ -99,7 +99,7 @@ export function BookingConfirmationView({
           {/* Interval */}
           <div className="py-2.5 flex items-center justify-between">
             <span className="text-slate-500 font-medium flex items-center gap-2">
-              <Clock className="h-4 w-4 text-[#0F52BA]" />
+              <Clock className="h-4 w-4 text-primary" />
               Interval orar
             </span>
             <span className="font-bold text-slate-900">
@@ -110,7 +110,7 @@ export function BookingConfirmationView({
           {/* Plată */}
           <div className="py-2.5 flex items-center justify-between">
             <span className="text-slate-500 font-medium flex items-center gap-2">
-              <CreditCard className="h-4 w-4 text-[#0F52BA]" />
+              <CreditCard className="h-4 w-4 text-primary" />
               Plată
             </span>
             <Badge className="bg-amber-50 text-amber-800 border-amber-200 text-xs font-semibold hover:bg-amber-50">
@@ -121,7 +121,7 @@ export function BookingConfirmationView({
           {/* Cod rezervare */}
           <div className="pt-3 flex items-center justify-between">
             <span className="text-slate-500 font-medium">Cod rezervare</span>
-            <span className="font-mono font-black text-[#0F52BA] tracking-wider text-base sm:text-lg bg-blue-50/70 border border-blue-100 px-3 py-1 rounded-xl">
+            <span className="font-mono font-black text-primary tracking-wider text-base sm:text-lg bg-primary/8 border border-primary/15 px-3 py-1 rounded-xl">
               {bookingCode}
             </span>
           </div>
@@ -130,7 +130,7 @@ export function BookingConfirmationView({
         {/* Secțiunea De Reținut conform Wireframe W4 */}
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs text-slate-600">
           <div className="flex items-center gap-1.5 font-bold text-slate-900 text-xs">
-            <Info className="h-4 w-4 text-[#0F52BA]" />
+            <Info className="h-4 w-4 text-primary" />
             <span>De reținut pentru vizita ta</span>
           </div>
           <ul className="space-y-1.5 pl-1 leading-relaxed text-slate-600">
@@ -150,7 +150,7 @@ export function BookingConfirmationView({
         <div className="pt-2 space-y-2.5">
           <Button
             asChild
-            className="w-full h-12 rounded-xl bg-gradient-to-r from-[#0F52BA] to-[#1E40AF] hover:from-[#0d469e] hover:to-[#17328c] text-white font-bold text-sm shadow-md shadow-[#0F52BA]/25"
+            className="w-full h-12 rounded-xl bg-ink hover:bg-ink/88 press text-white font-bold text-sm"
           >
             <Link to="/rezervarile-mele" className="flex items-center justify-center gap-2">
               <span>Vezi rezervările mele</span>

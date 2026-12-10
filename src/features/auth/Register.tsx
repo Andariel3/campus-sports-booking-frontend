@@ -115,14 +115,14 @@ export function Register() {
         <div className="flex flex-col items-center text-center space-y-3">
           <Link
             to="/"
-            className="group relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F52BA] to-[#1E40AF] text-white shadow-xl shadow-[#0F52BA]/25 hover:scale-105 transition-all duration-300"
+            className="group relative flex h-16 w-16 items-center justify-center rounded-2xl bg-ink text-white hover:scale-105 transition-all duration-300"
             title="Înapoi la pagina principală"
           >
             <div className="absolute inset-0 rounded-2xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
             <Dumbbell className="h-8 w-8 relative z-10" />
           </Link>
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-xs font-semibold text-[#0F52BA]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/8 border border-primary/15 text-xs font-semibold text-primary">
               <Sparkles className="h-3 w-3" />
               <span>Cont Nou Campus Sports</span>
             </div>
@@ -134,7 +134,7 @@ export function Register() {
         </div>
 
         {/* Card formular înregistrare */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/40 overflow-hidden">
+        <Card className="rounded-2xl border border-slate-200/80 bg-card shadow-xl shadow-slate-200/40 overflow-hidden">
           <CardContent className="p-6 space-y-4">
             {serverError && (
               <Alert variant="destructive" className="text-xs py-2.5 rounded-xl border-rose-200 bg-rose-50/90 text-rose-800">
@@ -159,10 +159,10 @@ export function Register() {
                     autoComplete="name"
                     disabled={isSubmitting}
                     {...register("fullName")}
-                    className={`h-11 pl-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-white ${
+                    className={`h-11 pl-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-card ${
                       errors.fullName
                         ? "border-rose-400 focus-visible:ring-rose-400"
-                        : "border-slate-200 focus-visible:ring-[#0F52BA]/30 focus-visible:border-[#0F52BA]"
+                        : "border-slate-200 focus-visible:ring-primary/30 focus-visible:border-primary"
                     }`}
                   />
                 </div>
@@ -187,16 +187,16 @@ export function Register() {
                     autoComplete="email"
                     disabled={isSubmitting}
                     {...register("email")}
-                    className={`h-11 pl-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-white ${
+                    className={`h-11 pl-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-card ${
                       errors.email
                         ? "border-rose-400 focus-visible:ring-rose-400"
-                        : "border-slate-200 focus-visible:ring-[#0F52BA]/30 focus-visible:border-[#0F52BA]"
+                        : "border-slate-200 focus-visible:ring-primary/30 focus-visible:border-primary"
                     }`}
                   />
                 </div>
                 {detectedRole && (
                   <div className="pt-1 flex items-center gap-1.5">
-                    <Badge variant="secondary" className="bg-blue-50 text-[#0F52BA] border border-blue-200/60 text-[11px] font-normal py-0.5 px-2">
+                    <Badge variant="secondary" className="bg-primary/8 text-primary border border-primary/20 text-[11px] font-normal py-0.5 px-2">
                       <Info className="h-3 w-3 mr-1" /> {detectedRole}
                     </Badge>
                   </div>
@@ -222,7 +222,7 @@ export function Register() {
                     autoComplete="tel"
                     disabled={isSubmitting}
                     {...register("phone")}
-                    className="h-11 pl-10 rounded-xl text-sm border-slate-200 bg-slate-50/50 focus:bg-white focus-visible:ring-[#0F52BA]/30 focus-visible:border-[#0F52BA]"
+                    className="h-11 pl-10 rounded-xl text-sm border-slate-200 bg-slate-50/50 focus:bg-card focus-visible:ring-primary/30 focus-visible:border-primary"
                   />
                 </div>
               </div>
@@ -243,10 +243,10 @@ export function Register() {
                     autoComplete="new-password"
                     disabled={isSubmitting}
                     {...register("password")}
-                    className={`h-11 pl-10 pr-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-white ${
+                    className={`h-11 pl-10 pr-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-card ${
                       errors.password
                         ? "border-rose-400 focus-visible:ring-rose-400"
-                        : "border-slate-200 focus-visible:ring-[#0F52BA]/30 focus-visible:border-[#0F52BA]"
+                        : "border-slate-200 focus-visible:ring-primary/30 focus-visible:border-primary"
                     }`}
                   />
                   <button
@@ -279,10 +279,10 @@ export function Register() {
                     autoComplete="new-password"
                     disabled={isSubmitting}
                     {...register("confirmPassword")}
-                    className={`h-11 pl-10 pr-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-white ${
+                    className={`h-11 pl-10 pr-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-card ${
                       errors.confirmPassword
                         ? "border-rose-400 focus-visible:ring-rose-400"
-                        : "border-slate-200 focus-visible:ring-[#0F52BA]/30 focus-visible:border-[#0F52BA]"
+                        : "border-slate-200 focus-visible:ring-primary/30 focus-visible:border-primary"
                     }`}
                   />
                   <button
@@ -315,7 +315,7 @@ export function Register() {
                       className="text-xs text-slate-600 font-normal cursor-pointer leading-relaxed"
                     >
                       Sunt de acord cu{" "}
-                      <span className="text-[#0F52BA] font-semibold underline">
+                      <span className="text-primary font-semibold underline">
                         Regulamentul bazei sportive USV
                       </span>{" "}
                       (anulare cu min. 2 ore înainte, max. 3 rezervări/lună pentru studenți).
@@ -332,7 +332,7 @@ export function Register() {
               {/* Buton principal creare cont */}
               <Button
                 type="submit"
-                className="w-full h-11 rounded-xl bg-gradient-to-r from-[#0F52BA] to-[#1E40AF] hover:from-[#0d469e] hover:to-[#17328c] text-white font-semibold text-sm shadow-md shadow-[#0F52BA]/20 hover:shadow-lg hover:shadow-[#0F52BA]/30 active:scale-[0.99] transition-all"
+                className="w-full h-11 rounded-xl bg-ink hover:bg-ink/88 press text-white font-semibold text-sm hover:shadow-lg hover:shadow-primary/30 active:scale-[0.99] transition-all"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -353,7 +353,7 @@ export function Register() {
             <div className="pt-4 border-t border-slate-100 text-center">
               <p className="text-xs text-slate-500">
                 Ai deja un cont creat?{" "}
-                <Link to="/login" className="font-semibold text-[#0F52BA] hover:underline">
+                <Link to="/login" className="font-semibold text-primary hover:underline">
                   Intră în cont
                 </Link>
               </p>
