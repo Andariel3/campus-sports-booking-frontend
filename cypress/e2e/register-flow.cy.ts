@@ -9,6 +9,10 @@ describe("TC-E2E-02: Înregistrare cont nou de student", () => {
   const numeComplet = "Test Cypress Inregistrare";
   const parola = "Cypress123!";
 
+  // Formularul își dezactivează câmpurile cât timp validează / trimite datele,
+  // așa că fiecare câmp este așteptat să fie din nou activ înainte de a scrie în el.
+  const campActiv = (selector: string) => cy.get(selector).should("not.be.disabled");
+
   const completeazaFormular = (date: {
     nume?: string;
     email?: string;
@@ -16,14 +20,14 @@ describe("TC-E2E-02: Înregistrare cont nou de student", () => {
     confirmare?: string;
     acord?: boolean;
   }) => {
-    if (date.nume) cy.get("#fullName").clear().type(date.nume);
-    if (date.email) cy.get("#email").clear().type(date.email);
-    if (date.parola) cy.get("#password").clear().type(date.parola, { log: false });
-    if (date.confirmare) cy.get("#confirmPassword").clear().type(date.confirmare, { log: false });
-    if (date.acord) cy.get("#agreeRegulations").click();
+    if (date.nume) campActiv("#fullName").clear().type(date.nume);
+    if (date.email) campActiv("#email").clear().type(date.email);
+    if (date.parola) campActiv("#password").clear().type(date.parola, { log: false });
+    if (date.confirmare) campActiv("#confirmPassword").clear().type(date.confirmare, { log: false });
+    if (date.acord) campActiv("#agreeRegulations").click();
   };
 
-  const trimite = () => cy.contains("button", "Creează cont").click();
+  const trimite = () => cy.contains("button", "Creează cont").should("not.be.disabled").click();
 
   it("validează formularul de înregistrare fără să trimită date invalide la server", () => {
     cy.intercept("POST", "**/api/v1/auth/register", cy.spy().as("register"));
