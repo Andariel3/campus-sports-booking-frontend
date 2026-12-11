@@ -231,6 +231,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lobbies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Meciuri deschise (rezervări viitoare care caută coechipieri) */
+        get: operations["listOpenLobbies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/waitlist/join": {
         parameters: {
             query?: never;
@@ -460,6 +477,11 @@ export interface components {
             status: "liber" | "deschis" | "ocupat" | "mentenanta";
             /** @description Rezervarea care ocupă intervalul (doar pentru deschis / ocupat) */
             reservationId?: number | null;
+            /** @example Ion P. */
+            organizerName?: string | null;
+            spotsRemaining?: number | null;
+            /** @description Utilizatorul autentificat e organizator sau coechipier */
+            isCurrentUserJoined?: boolean | null;
             /** @description Locuri totale într-o rezervare deschisă (organizator + coechipieri) */
             capacity?: number | null;
             filled?: number | null;
@@ -550,6 +572,21 @@ export interface components {
             participants: components["schemas"]["LobbyMember"][];
             isOrganizer: boolean;
             isParticipant: boolean;
+        };
+        OpenLobby: {
+            reservationId: number;
+            resourceId: number;
+            resourceName: string;
+            sport?: string | null;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            organizerName?: string | null;
+            capacity?: number | null;
+            filled: number;
+            spotsRemaining: number;
+            isCurrentUserJoined: boolean;
         };
         WaitlistJoin: {
             reservationId: number;
@@ -1243,6 +1280,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listOpenLobbies: {
+        parameters: {
+            query?: {
+                resourceId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Meciuri deschise, cele mai apropiate primele */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenLobby"][];
                 };
             };
         };

@@ -5,11 +5,12 @@ import { format, startOfMonth, endOfMonth } from "date-fns";
 import { ro } from "date-fns/locale";
 import { apiClient } from "@/api/client";
 import { useAuth } from "@/features/auth/useAuth";
-import type { Resource, AvailabilitySlot, Reservation } from "@/api/types";
+import type { Resource, AvailabilitySlot, Reservation, OpenLobby } from "@/api/types";
 import { getSportImage } from "@/lib/sportImages";
 import { DateStrip } from "@/features/availability/DateStrip";
 import { TimeSlotGrid } from "@/features/availability/TimeSlotGrid";
 import { SlotDetailsDialog } from "@/features/availability/SlotDetailsDialog";
+import { OpenLobbiesSection } from "@/features/availability/OpenLobbiesSection";
 import { useAvailability, notifyAvailabilityChange } from "@/features/availability/useAvailability";
 import { BookingVerificationModal } from "@/features/reservations/BookingVerificationModal";
 import { BookingConfirmationView } from "@/features/reservations/BookingConfirmationView";
@@ -44,8 +45,15 @@ export function BookingPage() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   // Slotul orar selectat de utilizator
   const [selectedSlot, setSelectedSlot] = useState<AvailabilitySlot | null>(null);
-  // Interval rezervat deschis în detalii (echipă / listă de așteptare)
-  const [detailsSlot, setDetailsSlot] = useState<AvailabilitySlot | null>(null);
+  // Interval rezervat deschis în detalii (echipă / listă de așteptare). Poate fi și din
+  // lista „Meciuri deschise”, deci pe alt teren / altă zi decât cele selectate.
+  const [details, setDetails] = useState<{
+    slot: AvailabilitySlot;
+    resourceId: number;
+    date: Date;
+  } | null>(null);
+  // Filtrul de deasupra grilei: „Toate” / „Doar meciuri deschise”
+  const [onlyOpenLobbies, setOnlyOpenLobbies] = useState(false);
 
   // „Deschis altor studenți (caut coechipieri)”: câți jucători mai lipsesc
   const [openLobby, setOpenLobby] = useState(false);
@@ -156,6 +164,23 @@ export function BookingPage() {
     } else {
       setSelectedSlot(slot);
     }
+  };
+
+  const openLobbyDetails = (lobby: OpenLobby) => {
+    const start = new Date(lobby.start);
+    const end = new Date(lobby.end);
+    setDetails({
+      slot: {
+        startHour: start.getHours(),
+        endHour: end.getHours(),
+        status: "deschis",
+        reservationId: lobby.reservationId,
+        capacity: lobby.capacity,
+        filled: lobby.filled,
+      },
+      resourceId: lobby.resourceId,
+      date: start,
+    });
   };
 
   const handleOpenVerification = () => {
@@ -304,6 +329,9 @@ export function BookingPage() {
           />
         </Card>
 
+        {/* ───── Meciuri deschise pe toate terenurile (caut coechipieri) ───── */}
+        {user && <OpenLobbiesSection onOpenLobby={openLobbyDetails} />}
+
         {/* ───── Secțiunea Grila de Intervale Orare ───── */}
         <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-4">
           <div>
@@ -332,13 +360,42 @@ export function BookingPage() {
             <p className="text-xs text-muted-foreground mt-0.5">
               Selectează un interval liber pentru a continua cu rezervarea. Orarul se actualizează automat fără refresh.
             </p>
+            <div
+              role="group"
+              aria-label="Filtru intervale"
+              className="mt-3 inline-flex rounded-xl border border-border bg-muted/40 p-0.5"
+            >
+              {[
+                { value: false, label: "Toate" },
+                { value: true, label: "Doar meciuri deschise" },
+              ].map((option) => (
+                <button
+                  key={option.label}
+                  type="button"
+                  aria-pressed={onlyOpenLobbies === option.value}
+                  onClick={() => setOnlyOpenLobbies(option.value)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    onlyOpenLobbies === option.value
+                      ? "bg-card text-foreground shadow-2xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <TimeSlotGrid
             slots={slots}
             selectedSlot={selectedSlot}
             onSelectSlot={handleSelectSlot}
-            onOpenSlotDetails={user ? setDetailsSlot : undefined}
+            onOpenSlotDetails={
+              user
+                ? (slot) => setDetails({ slot, resourceId: facility.id, date: selectedDate })
+                : undefined
+            }
+            onlyOpenLobbies={onlyOpenLobbies}
             isLoading={isLoadingSlots}
           />
         </Card>
@@ -471,11 +528,11 @@ export function BookingPage() {
 
       {/* Detalii interval rezervat: alăturare la echipă / listă de așteptare */}
       <SlotDetailsDialog
-        slot={detailsSlot}
-        resourceId={facility.id}
-        dateStr={dateStr}
-        selectedDate={selectedDate}
-        onClose={() => setDetailsSlot(null)}
+        slot={details?.slot ?? null}
+        resourceId={details?.resourceId ?? facility.id}
+        dateStr={format(details?.date ?? selectedDate, "yyyy-MM-dd")}
+        selectedDate={details?.date ?? selectedDate}
+        onClose={() => setDetails(null)}
       />
     </div>
   );

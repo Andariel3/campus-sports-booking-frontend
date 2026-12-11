@@ -514,6 +514,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /lobbies:
+    get:
+      summary: Meciuri deschise (rezervări viitoare care caută coechipieri)
+      operationId: listOpenLobbies
+      parameters:
+        - name: resourceId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Meciuri deschise, cele mai apropiate primele
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OpenLobby'
+
   /waitlist/join:
     post:
       summary: Intrare pe lista de așteptare a unui interval ocupat
@@ -905,6 +925,17 @@ components:
           type: integer
           nullable: true
           description: Rezervarea care ocupă intervalul (doar pentru deschis / ocupat)
+        organizerName:
+          type: string
+          nullable: true
+          example: Ion P.
+        spotsRemaining:
+          type: integer
+          nullable: true
+        isCurrentUserJoined:
+          type: boolean
+          nullable: true
+          description: Utilizatorul autentificat e organizator sau coechipier
         capacity:
           type: integer
           nullable: true
@@ -1054,6 +1085,39 @@ components:
         isOrganizer:
           type: boolean
         isParticipant:
+          type: boolean
+
+    OpenLobby:
+      type: object
+      required: [reservationId, resourceId, resourceName, start, end, filled, spotsRemaining,
+                 isCurrentUserJoined]
+      properties:
+        reservationId:
+          type: integer
+        resourceId:
+          type: integer
+        resourceName:
+          type: string
+        sport:
+          type: string
+          nullable: true
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        organizerName:
+          type: string
+          nullable: true
+        capacity:
+          type: integer
+          nullable: true
+        filled:
+          type: integer
+        spotsRemaining:
+          type: integer
+        isCurrentUserJoined:
           type: boolean
 
     WaitlistJoin:

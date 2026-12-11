@@ -20,6 +20,8 @@ interface TimeSlotGridProps {
   onSelectSlot: (slot: AvailabilitySlot) => void;
   /** Interval rezervat (echipă deschisă sau ocupat): detalii, alăturare, listă de așteptare */
   onOpenSlotDetails?: (slot: AvailabilitySlot) => void;
+  /** Filtrul „Doar meciuri deschise”: se afișează doar echipele care caută coechipieri */
+  onlyOpenLobbies?: boolean;
   isLoading?: boolean;
 }
 
@@ -63,7 +65,7 @@ function SlotButton({ slot, isSelected, onSelectSlot, onOpenSlotDetails }: SlotB
     : isAvailable
       ? "liber"
       : isOpenLobby
-        ? `caută coechipieri, ${spots} locuri ocupate`
+        ? `caută coechipieri, ${spots} locuri${slot.organizerName ? `, organizator ${slot.organizerName}` : ""}${slot.isCurrentUserJoined ? ", ești în echipă" : ""}`
         : isOccupied
           ? waiting > 0
             ? `ocupat, ${waiting} în așteptare`
@@ -115,7 +117,7 @@ function SlotButton({ slot, isSelected, onSelectSlot, onOpenSlotDetails }: SlotB
 
       <span
         className={cn(
-          "mt-0.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider",
+          "mt-0.5 flex flex-wrap items-center justify-center gap-1 text-center text-[10px] font-semibold uppercase leading-tight tracking-wider",
           isSelected
             ? "text-primary-foreground/80"
             : isAvailable
@@ -137,7 +139,7 @@ function SlotButton({ slot, isSelected, onSelectSlot, onOpenSlotDetails }: SlotB
         ) : isOpenLobby ? (
           <>
             <Users className="h-3 w-3" aria-hidden="true" />
-            {spots} · Alătură-te
+            Caută coechipieri ({spots} locuri)
           </>
         ) : isOccupied ? (
           <>
@@ -151,6 +153,12 @@ function SlotButton({ slot, isSelected, onSelectSlot, onOpenSlotDetails }: SlotB
           </>
         )}
       </span>
+
+      {isOpenLobby && (
+        <span className="mt-0.5 max-w-full truncate text-[10px] font-medium text-sky-700/90">
+          {slot.isCurrentUserJoined ? "✓ Ești în echipă" : (slot.organizerName ?? "Alătură-te")}
+        </span>
+      )}
 
       {isOccupied && hasDetails && (
         <span className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-rose-600/90">
@@ -167,6 +175,7 @@ export function TimeSlotGrid({
   selectedSlot,
   onSelectSlot,
   onOpenSlotDetails,
+  onlyOpenLobbies = false,
   isLoading = false,
 }: TimeSlotGridProps) {
   if (isLoading) {
@@ -219,9 +228,24 @@ export function TimeSlotGrid({
         )}
       </p>
 
+      {onlyOpenLobbies && totalDeschise === 0 && (
+        <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-6 text-center">
+          <Users className="mx-auto mb-2 h-7 w-7 text-sky-600 opacity-70" aria-hidden="true" />
+          <p className="text-xs font-semibold text-foreground sm:text-sm">
+            Nicio echipă nu caută coechipieri în această zi.
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Vezi lista „Meciuri deschise” pentru celelalte zile și terenuri.
+          </p>
+        </div>
+      )}
+
       {PERIOADE.map((perioada) => {
         const sloturi = slots.filter(
-          (s) => s.startHour >= perioada.from && s.startHour < perioada.to
+          (s) =>
+            s.startHour >= perioada.from &&
+            s.startHour < perioada.to &&
+            (!onlyOpenLobbies || s.status === "deschis")
         );
         if (sloturi.length === 0) return null;
 

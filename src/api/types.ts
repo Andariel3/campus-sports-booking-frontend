@@ -22,6 +22,7 @@ export type Reservation = Schemas["ReservationRead"] & {
 export type ReservationCreate = Schemas["ReservationCreate"];
 export type Lobby = Schemas["LobbyRead"];
 export type WaitlistInfo = Schemas["WaitlistRead"];
+export type OpenLobby = Schemas["OpenLobby"];
 export type ReservationStatus = "ACTIVA" | "ANULATA" | "FINALIZATA" | "NEPREZENTARE";
 export type PaymentStatus = "ACHITATA" | "NEACHITATA";
 

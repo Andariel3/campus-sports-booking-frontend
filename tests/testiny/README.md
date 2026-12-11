@@ -11,3 +11,6 @@
 ## Date de test
 - Admin (Docker/Postgres cu seed): `admin@test.com` / `secret`
 - Admin local (SQLite): creat cu `python -m app.scripts.create_admin <email> <parola> <prenume> <nume>`
+
+## Teste automate noi (Cypress)
+`testiny-e2e-login-admin.csv` conține cazurile automate TC-E2E-02 (login greșit, `cypress/e2e/login-errors.cy.ts`) și TC-E2E-03 (administrator, `cypress/e2e/admin.cy.ts`). Se importă la fel ca mai sus.

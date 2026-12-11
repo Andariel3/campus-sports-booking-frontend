@@ -9,6 +9,7 @@ import type {
   ReservationCreate,
   AvailabilitySlot,
   Lobby,
+  OpenLobby,
   WaitlistInfo,
   MaintenanceBlock,
   MaintenanceBlockCreate,
@@ -422,6 +423,12 @@ export const apiClient = {
 
     leaveLobby: (id: number) =>
       slotRequest<Lobby>(`/reservations/${id}/participants`, { method: "DELETE" }),
+  },
+
+  lobbies: {
+    /** Meciurile viitoare care caută coechipieri (toate terenurile sau unul). */
+    listOpen: (resourceId?: number) =>
+      slotRequest<OpenLobby[]>(resourceId ? `/lobbies?resourceId=${resourceId}` : "/lobbies"),
   },
 
   waitlist: {

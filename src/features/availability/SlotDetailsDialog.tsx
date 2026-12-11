@@ -63,6 +63,7 @@ export function SlotDetailsDialog({
     queryClient.invalidateQueries({ queryKey: ["availability", resourceId, dateStr] });
     queryClient.invalidateQueries({ queryKey: ["lobby", reservationId] });
     queryClient.invalidateQueries({ queryKey: ["waitlist", reservationId] });
+    queryClient.invalidateQueries({ queryKey: ["openLobbies"] });
   };
 
   const action = useMutation({
@@ -158,7 +159,9 @@ export function SlotDetailsDialog({
                 <div className="flex items-center justify-between text-xs font-semibold">
                   <span className="text-slate-700">Echipa</span>
                   <span className={isFull ? "text-rose-600" : "text-sky-700"}>
-                    {filled}/{capacity} locuri ocupate
+                    {filled}/{capacity} locuri
+                    {capacity > filled &&
+                      ` · ${capacity - filled} ${capacity - filled === 1 ? "liber" : "libere"}`}
                   </span>
                 </div>
                 <Progress value={(filled / capacity) * 100} className="h-2" />
@@ -200,7 +203,7 @@ export function SlotDetailsDialog({
                   variant="outline"
                   onClick={() => action.mutate("leaveLobby")}
                 >
-                  Părăsește echipa
+                  Retrage-te
                 </ActionButton>
               )}
               {isFull && !isMember && !waitlist?.myPosition && (
