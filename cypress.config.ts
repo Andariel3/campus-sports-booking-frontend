@@ -10,5 +10,8 @@ export default defineConfig({
     viewportHeight: 800,
     defaultCommandTimeout: 10000,
     video: false,
+    // păstrează pașii testelor în panoul din stânga și în `cypress run --headed`,
+    // ca să poată fi inspectați după rulare (implicit sunt 0 în modul run)
+    numTestsKeptInMemory: 50,
   },
 });
