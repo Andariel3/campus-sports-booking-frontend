@@ -432,6 +432,166 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /reservations/{reservationId}/lobby:
+    get:
+      summary: Detalii interval rezervat (organizator, sport, echipă)
+      operationId: getLobby
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: reservationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detalii echipă
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyRead'
+        '404':
+          description: Rezervarea nu există
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /reservations/{reservationId}/participants:
+    post:
+      summary: Alăturare la o rezervare deschisă (nu intră în limita lunară)
+      operationId: joinLobby
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: reservationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Alăturat echipei
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyRead'
+        '403':
+          description: Cont blocat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Echipa e completă sau faci deja parte din ea
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Părăsire echipă (locul trece la primul din lista de așteptare)
+      operationId: leaveLobby
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: reservationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Ai părăsit echipa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyRead'
+        '404':
+          description: Nu faci parte din echipă
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /waitlist/join:
+    post:
+      summary: Intrare pe lista de așteptare a unui interval ocupat
+      operationId: joinWaitlist
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitlistJoin'
+      responses:
+        '201':
+          description: Adăugat în coadă
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistRead'
+        '400':
+          description: Intervalul nu e ocupat complet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Ești deja în coadă sau faci parte din rezervare
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /waitlist/leave:
+    delete:
+      summary: Ieșire de pe lista de așteptare
+      operationId: leaveWaitlist
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: reservationId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Scos din coadă
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistRead'
+        '404':
+          description: Nu ești în coadă
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /waitlist/{reservationId}:
+    get:
+      summary: Lista de așteptare a unui interval (număr și poziția ta)
+      operationId: getWaitlist
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: reservationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Starea cozii
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistRead'
+
   /maintenance-blocks:
     get:
       summary: Lista blocărilor de mentenanță
@@ -739,8 +899,22 @@ components:
           example: 10
         status:
           type: string
-          enum: [liber, ocupat, mentenanta]
+          enum: [liber, deschis, ocupat, mentenanta]
           example: liber
+        reservationId:
+          type: integer
+          nullable: true
+          description: Rezervarea care ocupă intervalul (doar pentru deschis / ocupat)
+        capacity:
+          type: integer
+          nullable: true
+          description: Locuri totale într-o rezervare deschisă (organizator + coechipieri)
+        filled:
+          type: integer
+          nullable: true
+        waitlistCount:
+          type: integer
+          nullable: true
 
     ReservationCreate:
       type: object
@@ -760,6 +934,16 @@ components:
           type: string
           format: date-time
           example: "2026-11-15T10:00:00"
+        openLobby:
+          type: boolean
+          default: false
+          description: Deschis altor studenți (caut coechipieri)
+        playersNeeded:
+          type: integer
+          minimum: 1
+          maximum: 21
+          nullable: true
+          description: Câți jucători mai lipsesc (obligatoriu dacă openLobby)
 
     ReservationRead:
       type: object
@@ -812,6 +996,86 @@ components:
         createdAt:
           type: string
           format: date-time
+        isOpenLobby:
+          type: boolean
+        capacity:
+          type: integer
+          nullable: true
+        participantsCount:
+          type: integer
+
+    LobbyMember:
+      type: object
+      required: [userId, name]
+      properties:
+        userId:
+          type: integer
+        name:
+          type: string
+          example: Ion P.
+        joinedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    LobbyRead:
+      type: object
+      required: [reservationId, resourceId, resourceName, start, end, isOpenLobby, filled,
+                 organizer, participants, isOrganizer, isParticipant]
+      properties:
+        reservationId:
+          type: integer
+        resourceId:
+          type: integer
+        resourceName:
+          type: string
+        sport:
+          type: string
+          nullable: true
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        isOpenLobby:
+          type: boolean
+        capacity:
+          type: integer
+          nullable: true
+        filled:
+          type: integer
+        organizer:
+          $ref: '#/components/schemas/LobbyMember'
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/LobbyMember'
+        isOrganizer:
+          type: boolean
+        isParticipant:
+          type: boolean
+
+    WaitlistJoin:
+      type: object
+      required: [reservationId]
+      properties:
+        reservationId:
+          type: integer
+
+    WaitlistRead:
+      type: object
+      required: [reservationId, count]
+      properties:
+        reservationId:
+          type: integer
+        count:
+          type: integer
+          example: 2
+        myPosition:
+          type: integer
+          nullable: true
+          description: Poziția ta în coadă (1 = următorul), null dacă nu ești în coadă
 
     PaymentStatusUpdate:
       type: object

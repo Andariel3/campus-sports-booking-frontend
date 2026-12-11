@@ -11,7 +11,8 @@ import {
   Info,
   AlertCircle,
   CheckCircle2,
-  ArrowRight
+  ArrowRight,
+  Users
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,8 @@ interface BookingVerificationModalProps {
   studentReservationsCount?: number;
   maxMonthlyLimit?: number;
   errorMessage?: string | null;
+  /** Rezervare deschisă: câți coechipieri caută organizatorul (null = rezervare obișnuită) */
+  playersNeeded?: number | null;
 }
 
 export function BookingVerificationModal({
@@ -44,6 +47,7 @@ export function BookingVerificationModal({
   studentReservationsCount = 2,
   maxMonthlyLimit = 3,
   errorMessage = null,
+  playersNeeded = null,
 }: BookingVerificationModalProps) {
   if (!selectedSlot) return null;
 
@@ -132,6 +136,18 @@ export function BookingVerificationModal({
                   Neachitată · la recepție
                 </span>
               </div>
+
+              {playersNeeded !== null && (
+                <div className="flex items-center justify-between py-1 border-t border-slate-200/60">
+                  <span className="flex items-center gap-2 text-slate-500 font-medium">
+                    <Users className="h-4 w-4 text-primary" />
+                    Echipă deschisă
+                  </span>
+                  <span className="font-semibold text-sky-800 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full text-[11px]">
+                    Caut {playersNeeded} {playersNeeded === 1 ? "coechipier" : "coechipieri"}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Sumar Total de achitat */}

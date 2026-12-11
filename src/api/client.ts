@@ -8,6 +8,8 @@ import type {
   Reservation,
   ReservationCreate,
   AvailabilitySlot,
+  Lobby,
+  WaitlistInfo,
   MaintenanceBlock,
   MaintenanceBlockCreate,
   FinancialReport,
@@ -100,6 +102,25 @@ async function handleResult<T>(
     throw new ApiError(status, friendlyMessage, detail);
   }
   return res.data as T;
+}
+
+/**
+ * Cerere pentru echipe / lista de așteptare. Mesajul backend-ului e păstrat
+ * („Echipa este deja completa”, „Esti deja pe lista de asteptare”), pentru că
+ * maparea generică ar transforma orice 409 în „interval ocupat”.
+ */
+async function slotRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const rawRes = await fetch(`${API_BASE_URL}${path}`, { ...init, headers: authHeaders() });
+  const data = await rawRes.json().catch(() => ({}));
+  if (!rawRes.ok) {
+    const detail = typeof data?.detail === "string" ? data.detail : undefined;
+    throw new ApiError(
+      rawRes.status,
+      detail || mapeazaEroareApi({ status: rawRes.status }),
+      detail
+    );
+  }
+  return data as T;
 }
 
 /**
@@ -328,6 +349,7 @@ export const apiClient = {
           resourceId: data.resourceId,
           start: data.start,
           end: data.end,
+          ...(data.openLobby ? { openLobby: true, playersNeeded: data.playersNeeded } : {}),
         }),
       });
 
@@ -391,6 +413,31 @@ export const apiClient = {
       }
       return data as Reservation;
     },
+
+    /** Organizatorul, sportul și echipa unui interval rezervat. */
+    lobby: (id: number) => slotRequest<Lobby>(`/reservations/${id}/lobby`),
+
+    joinLobby: (id: number) =>
+      slotRequest<Lobby>(`/reservations/${id}/participants`, { method: "POST" }),
+
+    leaveLobby: (id: number) =>
+      slotRequest<Lobby>(`/reservations/${id}/participants`, { method: "DELETE" }),
+  },
+
+  waitlist: {
+    /** Câți așteaptă pentru intervalul ocupat de rezervarea dată și poziția ta. */
+    get: (reservationId: number) => slotRequest<WaitlistInfo>(`/waitlist/${reservationId}`),
+
+    join: (reservationId: number) =>
+      slotRequest<WaitlistInfo>("/waitlist/join", {
+        method: "POST",
+        body: JSON.stringify({ reservationId }),
+      }),
+
+    leave: (reservationId: number) =>
+      slotRequest<WaitlistInfo>(`/waitlist/leave?reservationId=${reservationId}`, {
+        method: "DELETE",
+      }),
   },
 
   users: {

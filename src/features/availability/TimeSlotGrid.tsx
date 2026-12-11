@@ -1,12 +1,25 @@
 import type { AvailabilitySlot } from "@/api/types";
 import { cn } from "@/lib/utils";
-import { Check, Wrench, Ban, Clock, Sunrise, Sun, Moon, type LucideIcon } from "lucide-react";
+import {
+  Check,
+  Wrench,
+  Ban,
+  Clock,
+  Sunrise,
+  Sun,
+  Moon,
+  Users,
+  Hourglass,
+  type LucideIcon,
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface TimeSlotGridProps {
   slots: AvailabilitySlot[];
   selectedSlot: AvailabilitySlot | null;
   onSelectSlot: (slot: AvailabilitySlot) => void;
+  /** Interval rezervat (echipă deschisă sau ocupat): detalii, alăturare, listă de așteptare */
+  onOpenSlotDetails?: (slot: AvailabilitySlot) => void;
   isLoading?: boolean;
 }
 
@@ -31,27 +44,42 @@ interface SlotButtonProps {
   slot: AvailabilitySlot;
   isSelected: boolean;
   onSelectSlot: (slot: AvailabilitySlot) => void;
+  onOpenSlotDetails?: (slot: AvailabilitySlot) => void;
 }
 
-function SlotButton({ slot, isSelected, onSelectSlot }: SlotButtonProps) {
+function SlotButton({ slot, isSelected, onSelectSlot, onOpenSlotDetails }: SlotButtonProps) {
   const isAvailable = slot.status === "liber";
+  const isOpenLobby = slot.status === "deschis";
   const isOccupied = slot.status === "ocupat";
   const isMaintenance = slot.status === "mentenanta";
+  // intervalele rezervate se deschid în detalii doar dacă știm rezervarea (nu și orele trecute)
+  const hasDetails = Boolean(onOpenSlotDetails && slot.reservationId);
+  const waiting = slot.waitlistCount ?? 0;
+  const spots = `${slot.filled ?? 1}/${slot.capacity ?? "?"}`;
 
   const interval = `${formatOra(slot.startHour)} – ${formatOra(slot.endHour)}`;
   const stare = isSelected
     ? "selectat"
     : isAvailable
       ? "liber"
-      : isOccupied
-        ? "ocupat"
-        : "blocat pentru mentenanță";
+      : isOpenLobby
+        ? `caută coechipieri, ${spots} locuri ocupate`
+        : isOccupied
+          ? waiting > 0
+            ? `ocupat, ${waiting} în așteptare`
+            : "ocupat"
+          : "blocat pentru mentenanță";
+
+  const handleClick = () => {
+    if ((isOpenLobby || isOccupied) && hasDetails) onOpenSlotDetails?.(slot);
+    else onSelectSlot(slot);
+  };
 
   return (
     <button
       type="button"
-      disabled={!isAvailable && !isSelected}
-      onClick={() => onSelectSlot(slot)}
+      disabled={!isAvailable && !isSelected && !hasDetails}
+      onClick={handleClick}
       aria-pressed={isSelected}
       aria-label={`${interval}, ${stare}`}
       className={cn(
@@ -61,18 +89,26 @@ function SlotButton({ slot, isSelected, onSelectSlot }: SlotButtonProps) {
           ? "border-primary bg-primary font-bold text-primary-foreground motion-safe:scale-[1.02]"
           : isAvailable
             ? "cursor-pointer border-emerald-300 bg-emerald-50/70 font-semibold text-emerald-800 shadow-2xs hover:border-emerald-500 hover:bg-emerald-100"
-            : isOccupied
-              ? "cursor-not-allowed border-rose-200 bg-rose-50 text-rose-700 opacity-75"
-              : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500 opacity-75"
+            : isOpenLobby
+              ? "cursor-pointer border-sky-300 bg-sky-50 font-semibold text-sky-800 shadow-2xs hover:border-sky-500 hover:bg-sky-100"
+              : isOccupied
+                ? hasDetails
+                  ? "cursor-pointer border-rose-200 bg-rose-50 text-rose-700 hover:border-rose-400"
+                  : "cursor-not-allowed border-rose-200 bg-rose-50 text-rose-700 opacity-75"
+                : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500 opacity-75"
       )}
       title={
-        isOccupied
-          ? "Interval ocupat"
-          : isMaintenance
-            ? "Interval blocat pentru mentenanță"
-            : isSelected
-              ? "Interval selectat"
-              : "Interval liber pentru rezervare"
+        isOpenLobby
+          ? "Caută coechipieri – vezi echipa și alătură-te"
+          : isOccupied
+            ? hasDetails
+              ? "Interval ocupat – intră pe lista de așteptare"
+              : "Interval ocupat"
+            : isMaintenance
+              ? "Interval blocat pentru mentenanță"
+              : isSelected
+                ? "Interval selectat"
+                : "Interval liber pentru rezervare"
       }
     >
       <span className="text-xs font-bold tracking-tight sm:text-sm">{interval}</span>
@@ -84,9 +120,11 @@ function SlotButton({ slot, isSelected, onSelectSlot }: SlotButtonProps) {
             ? "text-primary-foreground/80"
             : isAvailable
               ? "text-emerald-700"
-              : isOccupied
-                ? "text-rose-600"
-                : "text-slate-500"
+              : isOpenLobby
+                ? "text-sky-700"
+                : isOccupied
+                  ? "text-rose-600"
+                  : "text-slate-500"
         )}
       >
         {isSelected ? (
@@ -96,6 +134,11 @@ function SlotButton({ slot, isSelected, onSelectSlot }: SlotButtonProps) {
           </>
         ) : isAvailable ? (
           "Liber"
+        ) : isOpenLobby ? (
+          <>
+            <Users className="h-3 w-3" aria-hidden="true" />
+            {spots} · Alătură-te
+          </>
         ) : isOccupied ? (
           <>
             <Ban className="h-3 w-3" aria-hidden="true" />
@@ -108,6 +151,13 @@ function SlotButton({ slot, isSelected, onSelectSlot }: SlotButtonProps) {
           </>
         )}
       </span>
+
+      {isOccupied && hasDetails && (
+        <span className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-rose-600/90">
+          <Hourglass className="h-2.5 w-2.5" aria-hidden="true" />
+          {waiting > 0 ? `${waiting} în așteptare` : "Listă de așteptare"}
+        </span>
+      )}
     </button>
   );
 }
@@ -116,6 +166,7 @@ export function TimeSlotGrid({
   slots,
   selectedSlot,
   onSelectSlot,
+  onOpenSlotDetails,
   isLoading = false,
 }: TimeSlotGridProps) {
   if (isLoading) {
@@ -146,6 +197,7 @@ export function TimeSlotGrid({
   }
 
   const totalLibere = slots.filter((s) => s.status === "liber").length;
+  const totalDeschise = slots.filter((s) => s.status === "deschis").length;
 
   return (
     <div className="space-y-5">
@@ -156,6 +208,13 @@ export function TimeSlotGrid({
           <>
             <span className="font-bold text-emerald-700">{totalLibere}</span>
             {totalLibere === 1 ? " interval liber" : " intervale libere"} din {slots.length}
+          </>
+        )}
+        {totalDeschise > 0 && (
+          <>
+            {" · "}
+            <span className="font-bold text-sky-700">{totalDeschise}</span>
+            {totalDeschise === 1 ? " echipă caută coechipieri" : " echipe caută coechipieri"}
           </>
         )}
       </p>
@@ -197,6 +256,7 @@ export function TimeSlotGrid({
                   slot={slot}
                   isSelected={esteSelectat(slot, selectedSlot)}
                   onSelectSlot={onSelectSlot}
+                  onOpenSlotDetails={onOpenSlotDetails}
                 />
               ))}
             </div>

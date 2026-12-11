@@ -131,7 +131,7 @@ export function useAvailability({ resourceId, dateStr, enabled = true }: UseAvai
 
         if (rawSlots.length > 0) {
           const now = new Date();
-          return rawSlots.map((s: { start: string; end: string; status: SlotStatus }) => {
+          return rawSlots.map((s: AvailabilitySlot & { start: string; end: string }) => {
             const startDate = new Date(s.start);
             const endDate = new Date(s.end);
             const startHour = startDate.getHours();
@@ -154,12 +154,18 @@ export function useAvailability({ resourceId, dateStr, enabled = true }: UseAvai
               status = "ocupat";
             }
 
+            // pentru intervalele rezervate: echipa (deschis) și lista de așteptare (ocupat)
+            const reserved = status === "deschis" || status === "ocupat";
             return {
               start: s.start,
               end: s.end,
               startHour,
               endHour,
               status,
+              reservationId: reserved ? s.reservationId : null,
+              capacity: s.capacity,
+              filled: s.filled,
+              waitlistCount: s.waitlistCount,
             };
           });
         }

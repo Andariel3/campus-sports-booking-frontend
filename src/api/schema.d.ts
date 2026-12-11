@@ -196,6 +196,92 @@ export interface paths {
         patch: operations["updatePaymentStatus"];
         trace?: never;
     };
+    "/reservations/{reservationId}/lobby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalii interval rezervat (organizator, sport, echipă) */
+        get: operations["getLobby"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reservations/{reservationId}/participants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Alăturare la o rezervare deschisă (nu intră în limita lunară) */
+        post: operations["joinLobby"];
+        /** Părăsire echipă (locul trece la primul din lista de așteptare) */
+        delete: operations["leaveLobby"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/waitlist/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Intrare pe lista de așteptare a unui interval ocupat */
+        post: operations["joinWaitlist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/waitlist/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Ieșire de pe lista de așteptare */
+        delete: operations["leaveWaitlist"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/waitlist/{reservationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista de așteptare a unui interval (număr și poziția ta) */
+        get: operations["getWaitlist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/maintenance-blocks": {
         parameters: {
             query?: never;
@@ -371,7 +457,13 @@ export interface components {
              * @example liber
              * @enum {string}
              */
-            status: "liber" | "ocupat" | "mentenanta";
+            status: "liber" | "deschis" | "ocupat" | "mentenanta";
+            /** @description Rezervarea care ocupă intervalul (doar pentru deschis / ocupat) */
+            reservationId?: number | null;
+            /** @description Locuri totale într-o rezervare deschisă (organizator + coechipieri) */
+            capacity?: number | null;
+            filled?: number | null;
+            waitlistCount?: number | null;
         };
         ReservationCreate: {
             /** @example 1 */
@@ -386,6 +478,13 @@ export interface components {
              * @example 2026-11-15T10:00:00
              */
             end: string;
+            /**
+             * @description Deschis altor studenți (caut coechipieri)
+             * @default false
+             */
+            openLobby: boolean;
+            /** @description Câți jucători mai lipsesc (obligatoriu dacă openLobby) */
+            playersNeeded?: number | null;
         };
         ReservationRead: {
             /** @example 101 */
@@ -424,6 +523,43 @@ export interface components {
             totalPrice?: number | null;
             /** Format: date-time */
             createdAt?: string;
+            isOpenLobby?: boolean;
+            capacity?: number | null;
+            participantsCount?: number;
+        };
+        LobbyMember: {
+            userId: number;
+            /** @example Ion P. */
+            name: string;
+            /** Format: date-time */
+            joinedAt?: string | null;
+        };
+        LobbyRead: {
+            reservationId: number;
+            resourceId: number;
+            resourceName: string;
+            sport?: string | null;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            isOpenLobby: boolean;
+            capacity?: number | null;
+            filled: number;
+            organizer: components["schemas"]["LobbyMember"];
+            participants: components["schemas"]["LobbyMember"][];
+            isOrganizer: boolean;
+            isParticipant: boolean;
+        };
+        WaitlistJoin: {
+            reservationId: number;
+        };
+        WaitlistRead: {
+            reservationId: number;
+            /** @example 2 */
+            count: number;
+            /** @description Poziția ta în coadă (1 = următorul), null dacă nu ești în coadă */
+            myPosition?: number | null;
         };
         PaymentStatusUpdate: {
             /**
@@ -1005,6 +1141,203 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getLobby: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Detalii echipă */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LobbyRead"];
+                };
+            };
+            /** @description Rezervarea nu există */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    joinLobby: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Alăturat echipei */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LobbyRead"];
+                };
+            };
+            /** @description Cont blocat */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Echipa e completă sau faci deja parte din ea */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    leaveLobby: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ai părăsit echipa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LobbyRead"];
+                };
+            };
+            /** @description Nu faci parte din echipă */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    joinWaitlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaitlistJoin"];
+            };
+        };
+        responses: {
+            /** @description Adăugat în coadă */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistRead"];
+                };
+            };
+            /** @description Intervalul nu e ocupat complet */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ești deja în coadă sau faci parte din rezervare */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    leaveWaitlist: {
+        parameters: {
+            query: {
+                reservationId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scos din coadă */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistRead"];
+                };
+            };
+            /** @description Nu ești în coadă */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getWaitlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Starea cozii */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistRead"];
                 };
             };
         };
