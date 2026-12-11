@@ -106,7 +106,9 @@ describe("TC-E2E-02: Înregistrare cont nou de student", () => {
     completeazaFormular({ nume: numeComplet, email, parola, confirmare: parola, acord: true });
     trimite();
     cy.wait("@register").its("response.statusCode").should("eq", 409);
-    cy.get('[role="alert"]').should("be.visible");
+    cy.get('[role="alert"]')
+      .should("be.visible")
+      .and("contain.text", "Există deja un cont cu această adresă de email");
     cy.location("pathname").should("eq", "/inregistrare");
   });
 });
