@@ -36,6 +36,8 @@ const registerSchema = z
     email: z
       .string()
       .trim()
+      // IP-83: domeniul (și adresa) nu țin cont de majuscule; backend-ul salvează emailul cu litere mici
+      .toLowerCase()
       .email("Formatul adresei de email este invalid")
       .refine(
         (val) => val.endsWith("@student.usv.ro") || val.endsWith("@usm.ro"),
