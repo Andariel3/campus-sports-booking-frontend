@@ -125,7 +125,7 @@ function SlotButton({ slot, isSelected, onSelectSlot, onOpenSlotDetails }: SlotB
               : isOpenLobby
                 ? "text-sky-700"
                 : isOccupied
-                  ? "text-rose-600"
+                  ? "text-rose-700"
                   : "text-slate-500"
         )}
       >
@@ -161,7 +161,7 @@ function SlotButton({ slot, isSelected, onSelectSlot, onOpenSlotDetails }: SlotB
       )}
 
       {isOccupied && hasDetails && (
-        <span className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-rose-600/90">
+        <span className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-rose-700">
           <Hourglass className="h-2.5 w-2.5" aria-hidden="true" />
           {waiting > 0 ? `${waiting} în așteptare` : "Listă de așteptare"}
         </span>
@@ -266,7 +266,7 @@ export function TimeSlotGrid({
               <span
                 className={cn(
                   "rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                  libere > 0 ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
+                  libere > 0 ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
                 )}
               >
                 {libere > 0 ? `${libere} libere` : "complet"}

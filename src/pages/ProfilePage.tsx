@@ -1,6 +1,6 @@
 import { useAuth } from "@/features/auth/useAuth";
 import { PageHeading } from "@/components/layout/PageHeading";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { User, Mail, Shield, LogOut } from "lucide-react";
@@ -21,7 +21,9 @@ export function ProfilePage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-xl font-bold">{user?.fullName}</CardTitle>
+                <h1 className="font-display text-xl font-bold leading-tight tracking-[-0.02em]">
+                  {user?.fullName}
+                </h1>
                 <CardDescription className="flex items-center gap-1.5 mt-1">
                   <Mail className="h-3.5 w-3.5" />
                   {user?.email}
@@ -43,7 +45,7 @@ export function ProfilePage() {
               </div>
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
                 <span className="text-xs text-muted-foreground block">Stare cont</span>
-                <span className="text-sm font-semibold flex items-center gap-1.5 mt-1 text-emerald-600">
+                <span className="text-sm font-semibold flex items-center gap-1.5 mt-1 text-emerald-700">
                   <User className="h-4 w-4" />
                   {user?.isBlocked ? "Blocat (neprezentări)" : "Activ"}
                 </span>

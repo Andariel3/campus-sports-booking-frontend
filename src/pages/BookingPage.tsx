@@ -271,7 +271,7 @@ export function BookingPage() {
                   · {facility.pricePerHour} lei / oră
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white shadow-xs self-start sm:self-auto">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-xs self-start sm:self-auto">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Disponibil
               </span>

@@ -60,7 +60,7 @@ export function DateStrip({ selectedDate, onSelectDate, maxDays = 14 }: DateStri
               <span
                 className={cn(
                   "text-[10px] font-semibold uppercase",
-                  isSelected ? "text-primary-foreground/70" : "text-muted-foreground"
+                  isSelected ? "text-primary-foreground/90" : "text-muted-foreground"
                 )}
               >
                 {format(day, "MMM", { locale: ro })}

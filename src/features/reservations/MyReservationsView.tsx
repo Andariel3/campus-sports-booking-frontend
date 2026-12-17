@@ -198,7 +198,7 @@ export function MyReservationsView() {
                 <Calendar className="h-7 w-7" />
               </div>
               <div className="space-y-1 max-w-sm mx-auto">
-                <h3 className="text-base font-bold text-slate-900">Nu ai nicio rezervare viitoare</h3>
+                <h2 className="text-base font-bold text-slate-900">Nu ai nicio rezervare viitoare</h2>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   Explorează terenurile de fotbal, tenis sau bazinul de înot și alege intervalul dorit.
                 </p>
