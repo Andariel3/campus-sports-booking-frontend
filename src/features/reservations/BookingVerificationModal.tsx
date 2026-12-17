@@ -1,5 +1,5 @@
 import type { Resource, AvailabilitySlot } from "@/api/types";
-import { format } from "date-fns";
+import { addWeeks, format } from "date-fns";
 import { ro } from "date-fns/locale";
 import { 
   Dumbbell, 
@@ -12,12 +12,22 @@ import {
   AlertCircle,
   CheckCircle2,
   ArrowRight,
-  Users
+  Users,
+  Repeat
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
+
+/** Limitele seriei săptămânale acceptate de backend (IP-70) */
+export const REPEAT_WEEKS_MIN = 2;
+export const REPEAT_WEEKS_MAX = 8;
+const REPEAT_OPTIONS = Array.from(
+  { length: REPEAT_WEEKS_MAX - REPEAT_WEEKS_MIN + 1 },
+  (_, i) => REPEAT_WEEKS_MIN + i
+);
 
 interface BookingVerificationModalProps {
   isOpen: boolean;
@@ -33,6 +43,10 @@ interface BookingVerificationModalProps {
   errorMessage?: string | null;
   /** Rezervare deschisă: câți coechipieri caută organizatorul (null = rezervare obișnuită) */
   playersNeeded?: number | null;
+  /** Rezervare săptămânală: numărul de săptămâni (null = o singură dată) */
+  repeatWeeks?: number | null;
+  /** Lipsește când repetarea nu e permisă (ex. echipă deschisă) */
+  onRepeatWeeksChange?: (weeks: number | null) => void;
 }
 
 export function BookingVerificationModal({
@@ -48,6 +62,8 @@ export function BookingVerificationModal({
   maxMonthlyLimit = 3,
   errorMessage = null,
   playersNeeded = null,
+  repeatWeeks = null,
+  onRepeatWeeksChange,
 }: BookingVerificationModalProps) {
   if (!selectedSlot) return null;
 
@@ -58,6 +74,9 @@ export function BookingVerificationModal({
 
   const dateFormatted = format(selectedDate, "EEEE, d MMMM yyyy", { locale: ro });
   const nextCount = Math.min(maxMonthlyLimit, studentReservationsCount + 1);
+  const occurrences = repeatWeeks
+    ? Array.from({ length: repeatWeeks }, (_, i) => addWeeks(selectedDate, i))
+    : [];
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && onClose()}>
@@ -160,11 +179,72 @@ export function BookingVerificationModal({
               </div>
               <div className="text-right">
                 <span className="text-2xl font-black text-primary tracking-tight">
-                  {totalPrice} lei
+                  {totalPrice * (repeatWeeks ?? 1)} lei
                 </span>
+                {repeatWeeks && (
+                  <span className="block text-[10px] text-slate-500">
+                    {repeatWeeks} × {totalPrice} lei
+                  </span>
+                )}
               </div>
             </div>
           </div>
+
+          {/* Repetare săptămânală (IP-71) */}
+          {onRepeatWeeksChange && (
+            <div className="rounded-2xl border border-slate-200/90 p-3.5 space-y-3">
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <Checkbox
+                  checked={repeatWeeks !== null}
+                  onCheckedChange={(checked) =>
+                    onRepeatWeeksChange(checked === true ? (repeatWeeks ?? 4) : null)
+                  }
+                  disabled={isSubmitting}
+                />
+                <span className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                  <Repeat className="h-4 w-4 text-primary" aria-hidden="true" />
+                  Repetă săptămânal
+                </span>
+              </label>
+
+              {repeatWeeks !== null && (
+                <div className="space-y-2.5">
+                  <div
+                    role="radiogroup"
+                    aria-label="Numărul de săptămâni"
+                    className="grid grid-cols-7 gap-1"
+                  >
+                    {REPEAT_OPTIONS.map((weeks) => (
+                      <button
+                        key={weeks}
+                        type="button"
+                        role="radio"
+                        aria-checked={repeatWeeks === weeks}
+                        aria-label={`${weeks} săptămâni`}
+                        disabled={isSubmitting}
+                        onClick={() => onRepeatWeeksChange(weeks)}
+                        className={
+                          repeatWeeks === weeks
+                            ? "h-9 rounded-lg bg-ink text-white text-sm font-bold"
+                            : "h-9 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        }
+                      >
+                        {weeks}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    <span className="font-semibold text-slate-900">{repeatWeeks} rezervări</span>, în
+                    fiecare <span className="capitalize">{format(selectedDate, "EEEE", { locale: ro })}</span>,{" "}
+                    {startStr} – {endStr}:{" "}
+                    {occurrences.map((d) => format(d, "d MMM", { locale: ro })).join(", ")}. Fiecare
+                    apariție se numără la limita lunii în care cade; seria se creează doar dacă toate
+                    intervalele sunt libere.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Indicator Limită lunară conform wireframe */}
           <div className="p-3.5 rounded-2xl bg-primary/8 border border-primary/15 text-xs text-ink space-y-2">
@@ -227,7 +307,7 @@ export function BookingVerificationModal({
                 </>
               ) : (
                 <>
-                  Confirmă rezervarea
+                  {repeatWeeks ? `Confirmă ${repeatWeeks} rezervări` : "Confirmă rezervarea"}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </>
               )}

@@ -58,6 +58,8 @@ export function BookingPage() {
   // „Deschis altor studenți (caut coechipieri)”: câți jucători mai lipsesc
   const [openLobby, setOpenLobby] = useState(false);
   const [playersNeeded, setPlayersNeeded] = useState(1);
+  // Rezervare săptămânală (IP-71): numărul de săptămâni sau null pentru o singură rezervare
+  const [repeatWeeks, setRepeatWeeks] = useState<number | null>(null);
 
   // Stare pentru modalul de verificare și rezervarea confirmată
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
@@ -126,15 +128,26 @@ export function BookingPage() {
       const start = `${dateStr}T${String(selectedSlot.startHour).padStart(2, "0")}:00:00`;
       const end = `${dateStr}T${String(selectedSlot.endHour).padStart(2, "0")}:00:00`;
 
-      return apiClient.reservations.create({
+      if (repeatWeeks && !openLobby) {
+        const series = await apiClient.reservations.createRecurring({
+          resourceId: facility.id,
+          start,
+          end,
+          weeks: repeatWeeks,
+        });
+        return { reservation: series.reservations[0], count: series.reservations.length };
+      }
+
+      const reservation = await apiClient.reservations.create({
         resourceId: facility.id,
         start,
         end,
         openLobby,
         playersNeeded: openLobby ? playersNeeded : null,
       });
+      return { reservation, count: 1 };
     },
-    onSuccess: (newReservation) => {
+    onSuccess: ({ reservation: newReservation, count }) => {
       // Notificare multi-tab și invalidare query-uri
       notifyAvailabilityChange(facility!.id, dateStr);
       queryClient.invalidateQueries({ queryKey: ["availability", facility!.id, dateStr] });
@@ -144,9 +157,11 @@ export function BookingPage() {
       setIsVerificationOpen(false);
       setConfirmedReservation(newReservation);
       toast.success(
-        openLobby
-          ? "Rezervarea a fost creată! Ceilalți studenți se pot alătura echipei tale."
-          : "Rezervarea a fost confirmată cu succes!"
+        count > 1
+          ? `Seria de ${count} rezervări săptămânale a fost confirmată!`
+          : openLobby
+            ? "Rezervarea a fost creată! Ceilalți studenți se pot alătura echipei tale."
+            : "Rezervarea a fost confirmată cu succes!"
       );
     },
     onError: (error: Error) => {
@@ -523,6 +538,15 @@ export function BookingPage() {
           studentReservationsCount={studentReservationsCount}
           maxMonthlyLimit={maxMonthlyLimit}
           playersNeeded={openLobby ? playersNeeded : null}
+          repeatWeeks={openLobby ? null : repeatWeeks}
+          onRepeatWeeksChange={
+            openLobby
+              ? undefined
+              : (weeks) => {
+                  setRepeatWeeks(weeks);
+                  createReservationMutation.reset();
+                }
+          }
         />
       )}
 
