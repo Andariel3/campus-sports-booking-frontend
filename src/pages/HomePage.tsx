@@ -7,6 +7,7 @@ import type { Resource } from "@/api/types";
 import { SportImage } from "@/components/SportImage";
 import { useAuth } from "@/features/auth/useAuth";
 import { LivePreview } from "@/features/landing/LivePreview";
+import { HeroParallax } from "@/components/motion/HeroParallax";
 import { Button } from "@/components/ui/button";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -20,7 +21,11 @@ const item: Variants = {
   hidden: { opacity: 0, y: 18 },
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_OUT } },
 };
-const inView = { initial: "hidden", whileInView: "show", viewport: { once: true, margin: "-80px" } } as const;
+const inView = {
+  initial: "hidden",
+  whileInView: "show",
+  viewport: { once: true, margin: "-80px" },
+} as const;
 
 const RULES = [
   { value: "3", unit: "rezervări", text: "active pe lună pentru fiecare student" },
@@ -84,11 +89,14 @@ export default function HomePage() {
               style={{ ["--d" as string]: "280ms" }}
             >
               Alegi baza, ziua și ora, iar rezervarea e confirmată pe loc. Deschis zilnic între{" "}
-              <span className="tabular font-semibold text-ink">08:00 și 22:00</span>, pentru studenți și cadre
-              didactice.
+              <span className="tabular font-semibold text-ink">08:00 și 22:00</span>, pentru
+              studenți și cadre didactice.
             </p>
 
-            <div className="rise mt-9 flex flex-wrap items-center gap-3" style={{ ["--d" as string]: "360ms" }}>
+            <div
+              className="rise mt-9 flex flex-wrap items-center gap-3"
+              style={{ ["--d" as string]: "360ms" }}
+            >
               <Button asChild size="lg" className="group w-full sm:w-auto">
                 <Link to={bookHref}>
                   Rezervă un interval
@@ -123,7 +131,9 @@ export default function HomePage() {
             {isLoading ? (
               <div className="aspect-[4/5] w-full animate-pulse rounded-[18px] bg-muted sm:aspect-[5/4] lg:aspect-[4/5] xl:aspect-[5/6]" />
             ) : (
-              <LivePreview resources={resources} isLoggedIn={Boolean(user)} />
+              <HeroParallax>
+                <LivePreview resources={resources} isLoggedIn={Boolean(user)} />
+              </HeroParallax>
             )}
           </div>
         </section>
@@ -139,8 +149,8 @@ export default function HomePage() {
                 Bazele sportive ale campusului
               </h2>
               <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-                Gazon sintetic cu nocturnă, zgură și un bazin acoperit. Fiecare bază are orarul ei, actualizat
-                live.
+                Gazon sintetic cu nocturnă, zgură și un bazin acoperit. Fiecare bază are orarul ei,
+                actualizat live.
               </p>
             </div>
 
@@ -174,7 +184,8 @@ export default function HomePage() {
                             {r.name}
                           </h3>
                           <p className="mt-1.5 line-clamp-2 max-w-[48ch] text-sm leading-relaxed text-muted-foreground">
-                            {r.description || "Dotare omologată USV pentru antrenamente și competiții."}
+                            {r.description ||
+                              "Dotare omologată USV pentru antrenamente și competiții."}
                           </p>
                         </div>
                         <dl className="tabular col-span-2 flex gap-6 text-[13px] sm:col-span-1 sm:col-start-2 md:col-start-auto md:block md:space-y-1">
@@ -217,14 +228,22 @@ export default function HomePage() {
             >
               De la cont la teren în trei pași
             </h2>
-            <motion.ol {...inView} variants={group} className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+            <motion.ol
+              {...inView}
+              variants={group}
+              className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8"
+            >
               {STEPS.map((s, i) => (
                 <motion.li key={s.title} variants={item} className="border-t border-paper/15 pt-6">
                   <span className="tabular font-display text-[15px] font-bold text-[#8cb8ff]">
                     {i + 1}
                   </span>
-                  <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.02em]">{s.title}</h3>
-                  <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-paper/65">{s.text}</p>
+                  <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.02em]">
+                    {s.title}
+                  </h3>
+                  <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-paper/65">
+                    {s.text}
+                  </p>
                 </motion.li>
               ))}
             </motion.ol>
@@ -242,8 +261,8 @@ export default function HomePage() {
                 Reguli scurte, acces egal
               </h2>
               <p className="mt-6 max-w-[42ch] text-[15px] leading-relaxed text-muted-foreground">
-                Baza sportivă funcționează după câteva reguli simple, ca fiecare membru al comunității academice să
-                prindă un interval.
+                Baza sportivă funcționează după câteva reguli simple, ca fiecare membru al
+                comunității academice să prindă un interval.
               </p>
               <dl className="mt-10 space-y-3 text-sm">
                 <div className="flex justify-between gap-4 border-b border-border pb-3">
@@ -282,14 +301,20 @@ export default function HomePage() {
         </section>
 
         {/* ────────── 5. ÎNCHIDERE ────────── */}
-        <section className="relative isolate overflow-hidden bg-night text-paper" aria-labelledby="final-titlu">
+        <section
+          className="relative isolate overflow-hidden bg-night text-paper"
+          aria-labelledby="final-titlu"
+        >
           <SportImage
             sport="baschet"
             alt=""
             sizes="100vw"
             className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55"
           />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(8_26_56/0.85),rgb(8_26_56/0.35))]" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(8_26_56/0.85),rgb(8_26_56/0.35))]"
+          />
           <div className="mx-auto flex min-h-[420px] max-w-[1240px] flex-col justify-center px-5 py-20 lg:min-h-[520px] lg:px-8">
             <h2
               id="final-titlu"
@@ -301,7 +326,11 @@ export default function HomePage() {
               Alege baza preferată și rezervă-ți intervalul în câteva clickuri.
             </p>
             <div className="mt-8">
-              <Button asChild size="lg" className="group bg-paper text-ink hover:bg-paper/90 w-full sm:w-auto">
+              <Button
+                asChild
+                size="lg"
+                className="group bg-paper text-ink hover:bg-paper/90 w-full sm:w-auto"
+              >
                 <Link to={bookHref}>
                   Rezervă un interval
                   <ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" />

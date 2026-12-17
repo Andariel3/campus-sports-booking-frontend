@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import { Loader2 } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/features/auth/AuthContext";
 import { RequireAuth, RequireAdmin, RequireGuest } from "@/features/auth/RequireAuth";
 import AppLayout from "@/components/layout/AppLayout";
@@ -42,117 +43,119 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <BrowserRouter>
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              {/* Pagina principală inovativă a USV */}
-              <Route
-                path="/"
-                element={
-                  <AppLayout>
-                    <HomePage />
-                  </AppLayout>
-                }
-              />
-
-              {/* Pagina de facilități sportive (conform Wireframe W2) */}
-              <Route
-                path="/facilitati"
-                element={
-                  <AppLayout>
-                    <FacilitiesPage />
-                  </AppLayout>
-                }
-              />
-              <Route path="/facilities" element={<Navigate to="/facilitati" replace />} />
-
-              {/* Rute de autentificare (doar pentru utilizatori neautentificați) */}
-              <Route
-                path="/login"
-                element={
-                  <RequireGuest>
-                    <LoginPage />
-                  </RequireGuest>
-                }
-              />
-              <Route
-                path="/inregistrare"
-                element={
-                  <RequireGuest>
-                    <RegisterPage />
-                  </RequireGuest>
-                }
-              />
-              <Route
-                path="/parola-uitata"
-                element={
-                  <RequireGuest>
-                    <ForgotPasswordPage />
-                  </RequireGuest>
-                }
-              />
-
-              {/* Rute protejate pentru utilizatori autentificați */}
-              <Route
-                path="/rezerva"
-                element={
-                  <RequireAuth>
+        <MotionConfig reducedMotion="user">
+          <BrowserRouter>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                {/* Pagina principală inovativă a USV */}
+                <Route
+                  path="/"
+                  element={
                     <AppLayout>
-                      <BookingPage />
+                      <HomePage />
                     </AppLayout>
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="/rezerva/:resourceId"
-                element={
-                  <RequireAuth>
-                    <AppLayout>
-                      <BookingPage />
-                    </AppLayout>
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="/rezervarile-mele"
-                element={
-                  <RequireAuth>
-                    <AppLayout>
-                      <MyReservationsPage />
-                    </AppLayout>
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="/profil"
-                element={
-                  <RequireAuth>
-                    <AppLayout>
-                      <ProfilePage />
-                    </AppLayout>
-                  </RequireAuth>
-                }
-              />
+                  }
+                />
 
-              {/* Rute protejate strict pentru Administrator */}
-              <Route
-                path="/admin"
-                element={
-                  <RequireAdmin>
+                {/* Pagina de facilități sportive (conform Wireframe W2) */}
+                <Route
+                  path="/facilitati"
+                  element={
                     <AppLayout>
-                      <DashboardPage />
+                      <FacilitiesPage />
                     </AppLayout>
-                  </RequireAdmin>
-                }
-              />
-              <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
+                  }
+                />
+                <Route path="/facilities" element={<Navigate to="/facilitati" replace />} />
 
-              {/* Fallback pentru rute inexistente */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-          <Toaster richColors position="top-right" />
-        </BrowserRouter>
+                {/* Rute de autentificare (doar pentru utilizatori neautentificați) */}
+                <Route
+                  path="/login"
+                  element={
+                    <RequireGuest>
+                      <LoginPage />
+                    </RequireGuest>
+                  }
+                />
+                <Route
+                  path="/inregistrare"
+                  element={
+                    <RequireGuest>
+                      <RegisterPage />
+                    </RequireGuest>
+                  }
+                />
+                <Route
+                  path="/parola-uitata"
+                  element={
+                    <RequireGuest>
+                      <ForgotPasswordPage />
+                    </RequireGuest>
+                  }
+                />
+
+                {/* Rute protejate pentru utilizatori autentificați */}
+                <Route
+                  path="/rezerva"
+                  element={
+                    <RequireAuth>
+                      <AppLayout>
+                        <BookingPage />
+                      </AppLayout>
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/rezerva/:resourceId"
+                  element={
+                    <RequireAuth>
+                      <AppLayout>
+                        <BookingPage />
+                      </AppLayout>
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/rezervarile-mele"
+                  element={
+                    <RequireAuth>
+                      <AppLayout>
+                        <MyReservationsPage />
+                      </AppLayout>
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/profil"
+                  element={
+                    <RequireAuth>
+                      <AppLayout>
+                        <ProfilePage />
+                      </AppLayout>
+                    </RequireAuth>
+                  }
+                />
+
+                {/* Rute protejate strict pentru Administrator */}
+                <Route
+                  path="/admin"
+                  element={
+                    <RequireAdmin>
+                      <AppLayout>
+                        <DashboardPage />
+                      </AppLayout>
+                    </RequireAdmin>
+                  }
+                />
+                <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
+
+                {/* Fallback pentru rute inexistente */}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+            <Toaster richColors position="top-right" />
+          </BrowserRouter>
+        </MotionConfig>
       </AuthProvider>
     </QueryClientProvider>
   );
