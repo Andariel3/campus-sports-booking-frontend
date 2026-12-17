@@ -7,6 +7,7 @@ import type { Resource } from "@/api/types";
 import { SportImage } from "@/components/SportImage";
 import { useAuth } from "@/features/auth/useAuth";
 import { LivePreview } from "@/features/landing/LivePreview";
+import { HeroParallax } from "@/components/motion/HeroParallax";
 import { Button } from "@/components/ui/button";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -123,7 +124,9 @@ export default function HomePage() {
             {isLoading ? (
               <div className="aspect-[4/5] w-full animate-pulse rounded-[18px] bg-muted sm:aspect-[5/4] lg:aspect-[4/5] xl:aspect-[5/6]" />
             ) : (
-              <LivePreview resources={resources} isLoggedIn={Boolean(user)} />
+              <HeroParallax>
+                <LivePreview resources={resources} isLoggedIn={Boolean(user)} />
+              </HeroParallax>
             )}
           </div>
         </section>

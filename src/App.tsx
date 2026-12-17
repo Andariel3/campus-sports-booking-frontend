@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import { Loader2 } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/features/auth/AuthContext";
 import { RequireAuth, RequireAdmin, RequireGuest } from "@/features/auth/RequireAuth";
 import AppLayout from "@/components/layout/AppLayout";
@@ -42,6 +43,8 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        {/* cu prefers-reduced-motion, animatiile framer-motion se reduc la opacitate */}
+        <MotionConfig reducedMotion="user">
         <BrowserRouter>
           <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -153,6 +156,7 @@ export default function App() {
           </Suspense>
           <Toaster richColors position="top-right" />
         </BrowserRouter>
+        </MotionConfig>
       </AuthProvider>
     </QueryClientProvider>
   );

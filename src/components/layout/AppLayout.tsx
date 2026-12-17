@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import AppHeader from "./AppHeader";
 import AppFooter from "./AppFooter";
 import BottomNav from "./BottomNav";
+import { PageTransition } from "@/components/motion/PageTransition";
 import { useAuth } from "@/features/auth/useAuth";
 
 interface AppLayoutProps {
@@ -20,7 +21,9 @@ export function AppLayout({ children }: AppLayoutProps) {
         Sari la conținut
       </a>
       <AppHeader user={user} onLogout={logout} />
-      <main id="continut" className="flex-1 pb-16 md:pb-20 has-[>.landing]:pb-0">{children}</main>
+      <main id="continut" className="flex-1 pb-16 md:pb-20 has-[.landing]:pb-0">
+        <PageTransition>{children}</PageTransition>
+      </main>
       <BottomNav />
       <div className="bg-ink pb-[calc(64px+env(safe-area-inset-bottom,0px))] md:pb-0">
         <AppFooter />

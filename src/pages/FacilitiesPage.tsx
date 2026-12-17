@@ -5,6 +5,8 @@ import { useAuth } from "@/features/auth/useAuth";
 import { apiClient } from "@/api/client";
 import type { Resource, Reservation } from "@/api/types";
 import { SportImage } from "@/components/SportImage";
+import { motion } from "framer-motion";
+import { TiltCard } from "@/components/motion/TiltCard";
 import { 
   Dumbbell, 
   Clock, 
@@ -25,6 +27,14 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MonthlyLimitCard } from "@/features/reservations/MonthlyLimitCard";
+
+// reveal esalonat la derulare pentru carduri (IP-87)
+const REVEAL_VIEWPORT = { once: true, margin: "-60px" };
+const REVEAL_GROUP = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
+const REVEAL_ITEM = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.23, 1, 0.32, 1] as const } },
+};
 
 // Categorii de filtrare cerute explicit în task: Toate, Fotbal, Tenis, Înot
 const SPORT_TABS = [
@@ -285,7 +295,7 @@ export default function FacilitiesPage() {
 
         {/* Lista de Carduri */}
         {!isLoading && !isError && filteredResources.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div initial="hidden" whileInView="show" viewport={REVEAL_VIEWPORT} variants={REVEAL_GROUP} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredResources.map((facility) => {
               const subtitle = getFacilitySubtitle(facility.sport, facility.description);
               const priceLabel =
@@ -294,9 +304,10 @@ export default function FacilitiesPage() {
                   : `${facility.pricePerHour || 40} lei / oră`;
 
               return (
+                <motion.div key={facility.id} variants={REVEAL_ITEM}>
+                <TiltCard className="h-full">
                 <Card
-                  key={facility.id}
-                  className="rounded-2xl overflow-hidden border border-border/80 bg-card shadow-xs hover:shadow-md transition-all duration-200 flex flex-col group"
+                  className="h-full rounded-2xl overflow-hidden border border-border/80 bg-card shadow-xs hover:shadow-md transition-all duration-200 flex flex-col group"
                 >
                   {/* Imagine cu overlay și badge-uri semantice */}
                   <div className="relative aspect-16/10 w-full overflow-hidden bg-slate-100">
@@ -394,9 +405,11 @@ export default function FacilitiesPage() {
                     </div>
                   </CardContent>
                 </Card>
+                </TiltCard>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         )}
       </main>
 
