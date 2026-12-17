@@ -14,7 +14,8 @@ import {
   RefreshCw, 
   ArrowRight,
   CreditCard,
-  Ban
+  Ban,
+  Repeat
 } from "lucide-react";
 import { apiClient } from "@/api/client";
 import type { Reservation } from "@/api/types";
@@ -57,6 +58,23 @@ export function MyReservationsView() {
     },
     onError: (err: Error) => {
       toast.error(err.message || "A apărut o eroare la anularea rezervării.");
+    },
+  });
+
+  // Anularea unei serii săptămânale întregi (IP-71)
+  const cancelSeriesMutation = useMutation({
+    mutationFn: (seriesId: string) => apiClient.reservations.cancelSeries(seriesId),
+    onSuccess: (cancelled) => {
+      queryClient.invalidateQueries({ queryKey: ["myReservations"] });
+      queryClient.invalidateQueries({ queryKey: ["availability"] });
+      toast.success(
+        cancelled.length === 1
+          ? "A fost anulată 1 rezervare din serie."
+          : `Au fost anulate ${cancelled.length} rezervări din serie.`
+      );
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "A apărut o eroare la anularea seriei.");
     },
   });
 
@@ -286,7 +304,15 @@ export function MyReservationsView() {
 
                       {/* Cod rezervare & Info anulare */}
                       <div className="flex items-center justify-between text-[11px] text-slate-400">
-                        <span className="font-mono font-medium">#USV-{reservation.id}</span>
+                        <span className="font-mono font-medium">
+                          #USV-{reservation.id}
+                          {reservation.seriesId && (
+                            <span className="ml-2 inline-flex items-center gap-1 font-sans font-semibold text-sky-800">
+                              <Repeat className="h-3 w-3" aria-hidden="true" />
+                              Săptămânal
+                            </span>
+                          )}
+                        </span>
                         {canCancel ? (
                           <span className="text-emerald-700 font-medium">
                             Anulare posibilă până la {format(cancelDeadline, "HH:mm")}
@@ -413,6 +439,14 @@ export function MyReservationsView() {
         onConfirm={async (id) => {
           await cancelMutation.mutateAsync(id);
         }}
+        onConfirmSeries={async (seriesId) => {
+          await cancelSeriesMutation.mutateAsync(seriesId);
+        }}
+        seriesUpcomingCount={
+          cancelingReservation?.seriesId
+            ? upcoming.filter((r) => r.seriesId === cancelingReservation.seriesId).length
+            : 0
+        }
       />
     </div>
   );
