@@ -43,7 +43,7 @@ export function BottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg pb-[calc(env(safe-area-inset-bottom,0px)+6px)] pt-1.5 px-2"
+      className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-background/85 backdrop-blur-xl backdrop-saturate-150 border-t border-border pb-[calc(env(safe-area-inset-bottom,0px)+4px)] pt-1 px-2"
       aria-label="Navigare mobil"
     >
       <div className="flex items-center justify-around max-w-md mx-auto">
@@ -58,22 +58,21 @@ export function BottomNav() {
             <Link
               key={item.label}
               to={item.path}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition-all duration-150 min-h-[48px] touch-manipulation",
-                isActive
-                  ? "text-[#0F52BA] font-bold"
-                  : "text-slate-500 hover:text-slate-900 active:scale-95"
+                "press flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl min-h-[52px] touch-manipulation select-none",
+                isActive ? "text-ink font-semibold" : "text-muted-foreground"
               )}
             >
               <div
                 className={cn(
-                  "relative p-1 rounded-xl transition-colors",
-                  isActive ? "bg-[#0F52BA]/10 text-[#0F52BA]" : ""
+                  "relative p-1",
+                  isActive ? "text-ink" : ""
                 )}
               >
                 <Icon className={cn("h-5 w-5", isActive ? "stroke-[2.4px]" : "stroke-[1.8px]")} />
                 {isActive && (
-                  <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary" />
+                  <span className="absolute -top-1 right-0 w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
                 )}
               </div>
               <span className="text-[11px] leading-tight tracking-tight mt-0.5">

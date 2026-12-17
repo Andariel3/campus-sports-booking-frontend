@@ -35,72 +35,264 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-night: var(--night);
+
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Archivo", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* ───── Temă vizuală USV Sport & Design System ───── */
+/* ───── USV Sport · sistem albastru/alb: alb curat, albastru instituțional USV ───── */
 @layer base {
   :root {
-    --background: #f8fafc;
-    --foreground: #0f172a;
+    /* Suprafețe */
+    --paper: #ffffff;
+    --background: #ffffff;
+    --foreground: #0b1b36;
+    --ink: #0b1b36;
+    --night: #08214a;
 
     --card: #ffffff;
-    --card-foreground: #0f172a;
-
+    --card-foreground: #0b1b36;
     --popover: #ffffff;
-    --popover-foreground: #0f172a;
+    --popover-foreground: #0b1b36;
 
-    --primary: #0F52BA;
-    --primary-hover: #1E40AF;
+    /* Accent: albastrul instituțional USV */
+    --primary: #0f52ba;
+    --primary-hover: #0b4299;
     --primary-foreground: #ffffff;
 
-    --secondary: #f1f5f9;
-    --secondary-foreground: #1e293b;
+    --secondary: #eef3fb;
+    --secondary-foreground: #0b1b36;
 
-    --muted: #f8fafc;
-    --muted-foreground: #64748b;
+    --muted: #f1f5fb;
+    --muted-foreground: #52607a;
 
-    --accent: #e0f2fe;
-    --accent-foreground: #0369a1;
+    --accent: #e8f0fc;
+    --accent-foreground: #0b1b36;
 
-    --destructive: #ef4444;
+    --destructive: #b42318;
     --destructive-foreground: #ffffff;
-
-    --success: #10b981;
+    --success: #2e6b46;
     --success-foreground: #ffffff;
-
-    --warning: #f59e0b;
+    --warning: #a4650d;
     --warning-foreground: #ffffff;
 
-    --border: #e2e8f0;
-    --input: #cbd5e1;
-    --ring: #0b5cad;
+    /* Linii fine */
+    --border: #dde5f0;
+    --input: #c6d3e6;
+    --ring: #0f52ba;
 
-    --radius: 0.75rem;
+    --radius: 0.625rem;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: #c6d3e6 transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+
+  table,
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-body {
-  margin: 0;
-  font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  background-color: var(--background);
-  color: var(--foreground);
-  -webkit-font-smoothing: antialiased;
+/* ───── Tipografie editorială ───── */
+@utility font-display {
+  font-family: var(--font-display);
+  font-stretch: 112%;
 }
 
-/* Efecte grafice și animații discrete */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+@utility text-display {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
 }
 
-.hero-gradient {
-  background: linear-gradient(135deg, #0b5cad 0%, #034078 60%, #002244 100%);
+/* ───── Animații de intrare/ieșire pentru Radix (data-state) ─────
+   Înlocuiesc tailwindcss-animate: doar transform + opacity, ease-out puternic. */
+@keyframes ui-enter {
+  from {
+    opacity: var(--tw-enter-opacity, 1);
+    transform: translate3d(var(--tw-enter-x, 0), var(--tw-enter-y, 0), 0) scale(var(--tw-enter-scale, 1));
+  }
 }
 
-.chip-active {
-  background-color: #0b5cad;
-  color: #ffffff;
-  box-shadow: 0 2px 6px -1px rgba(11, 92, 173, 0.35);
+@keyframes ui-exit {
+  to {
+    opacity: var(--tw-exit-opacity, 1);
+    transform: translate3d(var(--tw-exit-x, 0), var(--tw-exit-y, 0), 0) scale(var(--tw-exit-scale, 1));
+  }
+}
+
+@utility animate-in {
+  animation: ui-enter var(--tw-duration, 220ms) var(--ease-out) both;
+}
+@utility animate-out {
+  animation: ui-exit 140ms var(--ease-out) both;
+}
+@utility fade-in {
+  --tw-enter-opacity: 0;
+}
+@utility fade-in-0 {
+  --tw-enter-opacity: 0;
+}
+@utility fade-out-0 {
+  --tw-exit-opacity: 0;
+}
+@utility zoom-in-95 {
+  --tw-enter-scale: 0.96;
+}
+@utility zoom-in-75 {
+  --tw-enter-scale: 0.8;
+}
+@utility zoom-out-95 {
+  --tw-exit-scale: 0.97;
+}
+@utility slide-in-from-top-2 {
+  --tw-enter-y: -0.375rem;
+}
+@utility slide-in-from-bottom-2 {
+  --tw-enter-y: 0.375rem;
+}
+@utility slide-in-from-bottom-3 {
+  --tw-enter-y: 0.75rem;
+}
+@utility slide-in-from-left-2 {
+  --tw-enter-x: -0.375rem;
+}
+@utility slide-in-from-right-2 {
+  --tw-enter-x: 0.375rem;
+}
+
+/* ───── Micro-interacțiuni ───── */
+/* Apăsare tactilă pentru orice element apăsabil marcat */
+@utility press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 200ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+/* Ridicare discretă pentru carduri legate (doar pe dispozitive cu hover real) */
+@utility lift {
+  transition:
+    transform 260ms var(--ease-out),
+    box-shadow 260ms var(--ease-out),
+    border-color 200ms ease;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -18px rgb(11 27 54 / 0.3);
+    }
+  }
+}
+
+/* Zoom foto în cadrul său */
+@utility photo-zoom {
+  transition: transform 700ms var(--ease-out);
+  @media (hover: hover) and (pointer: fine) {
+    :where(.group):hover & {
+      transform: scale(1.03);
+    }
+  }
+}
+
+/* Subliniere care se desenează */
+@utility link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 320ms var(--ease-out);
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+/* Intrare la încărcare (CSS, rulează pe compozitor) */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+@utility rise {
+  animation: rise 700ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }

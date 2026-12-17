@@ -105,10 +105,10 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-xl w-full rounded-3xl p-6 border border-slate-200 bg-white shadow-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-xl w-full rounded-3xl p-6 border border-slate-200 bg-card shadow-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-            <Wrench className="h-5 w-5 text-[#0F52BA]" />
+            <Wrench className="h-5 w-5 text-primary" />
             Blocări pentru mentenanță
           </DialogTitle>
           <DialogDescription className="text-xs text-slate-500">
@@ -127,7 +127,7 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
           {/* Formular creare blocaj */}
           <form onSubmit={handleSubmit} className="space-y-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-              <Plus className="h-3.5 w-3.5 text-[#0F52BA]" />
+              <Plus className="h-3.5 w-3.5 text-primary" />
               Adaugă blocaj nou
             </h4>
 
@@ -135,7 +135,7 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-700">Facilitate sportivă</Label>
               <Select value={selectedResourceId} onValueChange={setSelectedResourceId}>
-                <SelectTrigger className="h-10 text-xs rounded-xl bg-white border-slate-200">
+                <SelectTrigger className="h-10 text-xs rounded-xl bg-card border-slate-200">
                   <SelectValue placeholder="Alege terenul sau bazinul" />
                 </SelectTrigger>
                 <SelectContent>
@@ -156,7 +156,7 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
                   type="date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="h-10 text-xs rounded-xl bg-white border-slate-200 font-medium"
+                  className="h-10 text-xs rounded-xl bg-card border-slate-200 font-medium"
                   required
                 />
               </div>
@@ -164,7 +164,7 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-slate-700">De la ora</Label>
                 <Select value={startHour} onValueChange={setStartHour}>
-                  <SelectTrigger className="h-10 text-xs rounded-xl bg-white border-slate-200 font-mono">
+                  <SelectTrigger className="h-10 text-xs rounded-xl bg-card border-slate-200 font-mono">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -180,7 +180,7 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-slate-700">Până la ora</Label>
                 <Select value={endHour} onValueChange={setEndHour}>
-                  <SelectTrigger className="h-10 text-xs rounded-xl bg-white border-slate-200 font-mono">
+                  <SelectTrigger className="h-10 text-xs rounded-xl bg-card border-slate-200 font-mono">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -202,7 +202,7 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
                 placeholder="ex. Curățare filtre bazin, revizie nocturnă, schimbare gazon..."
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="h-10 text-xs rounded-xl bg-white border-slate-200"
+                className="h-10 text-xs rounded-xl bg-card border-slate-200"
                 required
               />
             </div>
@@ -210,7 +210,7 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
             <Button
               type="submit"
               disabled={createBlockMutation.isPending}
-              className="w-full h-10 rounded-xl bg-[#0F52BA] hover:bg-[#1E40AF] text-white font-bold text-xs shadow-md shadow-[#0F52BA]/20"
+              className="w-full h-10 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-xs"
             >
               {createBlockMutation.isPending ? (
                 <>
@@ -237,7 +237,7 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
 
             {isLoadingBlocks ? (
               <div className="p-4 text-center text-xs text-slate-400">
-                <Loader2 className="h-4 w-4 animate-spin mx-auto mb-1 text-[#0F52BA]" />
+                <Loader2 className="h-4 w-4 animate-spin mx-auto mb-1 text-primary" />
                 Se încarcă blocajele...
               </div>
             ) : blocks.length === 0 ? (
@@ -258,7 +258,7 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
                   return (
                     <div
                       key={block.id}
-                      className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3 text-xs shadow-2xs hover:border-slate-300"
+                      className="p-3 rounded-xl border border-slate-200 bg-card flex items-center justify-between gap-3 text-xs shadow-2xs hover:border-slate-300"
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
@@ -267,7 +267,7 @@ export function MaintenanceModal({ isOpen, onClose, resources }: MaintenanceModa
                           <span className="font-semibold text-slate-700 capitalize">{dateFormatted}</span>
                         </div>
                         <p className="text-slate-500 flex items-center gap-2">
-                          <span className="font-mono text-[11px] font-bold text-[#0F52BA]">{timeFormatted}</span>
+                          <span className="font-mono text-[11px] font-bold text-primary">{timeFormatted}</span>
                           <span>•</span>
                           <span className="text-slate-600 truncate max-w-xs">{block.reason || "Mentenanță"}</span>
                         </p>

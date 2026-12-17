@@ -88,7 +88,7 @@ export function Login() {
         <div className="flex flex-col items-center text-center space-y-3">
           <Link
             to="/"
-            className="group relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F52BA] to-[#1E40AF] text-white shadow-xl shadow-[#0F52BA]/25 hover:scale-105 transition-all duration-300"
+            className="group relative flex h-16 w-16 items-center justify-center rounded-2xl bg-ink text-white hover:scale-105 transition-all duration-300"
             title="Înapoi la pagina principală"
           >
             <div className="absolute inset-0 rounded-2xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -99,7 +99,7 @@ export function Login() {
             </span>
           </Link>
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-xs font-semibold text-[#0F52BA]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/8 border border-primary/15 text-xs font-semibold text-primary">
               <Sparkles className="h-3 w-3" />
               <span>Campus Sports Booking</span>
             </div>
@@ -111,7 +111,7 @@ export function Login() {
         </div>
 
         {/* Card formular de autentificare */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/40 overflow-hidden">
+        <Card className="rounded-2xl border border-slate-200/80 bg-card shadow-xl shadow-slate-200/40 overflow-hidden">
           <CardContent className="p-6 space-y-4">
             {sessionExpired && (
               <Alert className="text-xs py-2.5 bg-amber-50/80 border-amber-200 text-amber-900 rounded-xl">
@@ -146,10 +146,10 @@ export function Login() {
                     autoComplete="email"
                     disabled={isSubmitting}
                     {...register("email")}
-                    className={`h-11 pl-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-white ${
+                    className={`h-11 pl-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-card ${
                       errors.email
                         ? "border-rose-400 focus-visible:ring-rose-400"
-                        : "border-slate-200 focus-visible:ring-[#0F52BA]/30 focus-visible:border-[#0F52BA]"
+                        : "border-slate-200 focus-visible:ring-primary/30 focus-visible:border-primary"
                     }`}
                   />
                 </div>
@@ -166,7 +166,7 @@ export function Login() {
                   </Label>
                   <Link
                     to="/parola-uitata"
-                    className="text-[11px] font-semibold text-[#0F52BA] hover:underline"
+                    className="text-[11px] font-semibold text-primary hover:underline"
                   >
                     Ai uitat parola?
                   </Link>
@@ -182,10 +182,10 @@ export function Login() {
                     autoComplete="current-password"
                     disabled={isSubmitting}
                     {...register("password")}
-                    className={`h-11 pl-10 pr-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-white ${
+                    className={`h-11 pl-10 pr-10 rounded-xl text-sm transition-all bg-slate-50/50 focus:bg-card ${
                       errors.password
                         ? "border-rose-400 focus-visible:ring-rose-400"
-                        : "border-slate-200 focus-visible:ring-[#0F52BA]/30 focus-visible:border-[#0F52BA]"
+                        : "border-slate-200 focus-visible:ring-primary/30 focus-visible:border-primary"
                     }`}
                   />
                   <button
@@ -205,7 +205,7 @@ export function Login() {
               {/* Buton principal: Intră în cont */}
               <Button
                 type="submit"
-                className="w-full h-11 rounded-xl bg-gradient-to-r from-[#0F52BA] to-[#1E40AF] hover:from-[#0d469e] hover:to-[#17328c] text-white font-semibold text-sm shadow-md shadow-[#0F52BA]/20 hover:shadow-lg hover:shadow-[#0F52BA]/30 active:scale-[0.99] transition-all"
+                className="w-full h-11 rounded-xl bg-ink hover:bg-ink/88 press text-white font-semibold text-sm hover:shadow-lg hover:shadow-primary/30 active:scale-[0.99] transition-all"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -226,7 +226,7 @@ export function Login() {
                 asChild
                 type="button"
                 variant="outline"
-                className="w-full h-11 rounded-xl border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm transition-colors"
+                className="w-full h-11 rounded-xl border-slate-200 bg-card hover:bg-slate-50 text-slate-700 font-medium text-sm transition-colors"
               >
                 <Link to="/inregistrare">Creează cont nou</Link>
               </Button>
@@ -246,10 +246,10 @@ export function Login() {
                 <button
                   type="button"
                   onClick={() => handleQuickFill("student")}
-                  className="group flex flex-col items-start p-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 hover:bg-blue-50/60 hover:border-[#0F52BA]/40 transition-all text-left"
+                  className="group flex flex-col items-start p-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 hover:bg-primary/8 hover:border-primary/40 transition-all text-left"
                 >
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 group-hover:text-[#0F52BA]">
-                    <User className="h-3.5 w-3.5 text-[#0F52BA]" />
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 group-hover:text-primary">
+                    <User className="h-3.5 w-3.5 text-primary" />
                     <span>Student</span>
                   </div>
                   <span className="text-[10px] text-slate-500 font-mono mt-0.5 truncate w-full">
@@ -263,10 +263,10 @@ export function Login() {
                 <button
                   type="button"
                   onClick={() => handleQuickFill("admin")}
-                  className="group flex flex-col items-start p-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 hover:bg-purple-50/60 hover:border-purple-300 transition-all text-left"
+                  className="group flex flex-col items-start p-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 hover:bg-ink/5 hover:border-ink/25 transition-all text-left"
                 >
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 group-hover:text-purple-700">
-                    <Shield className="h-3.5 w-3.5 text-purple-600" />
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 group-hover:text-ink">
+                    <Shield className="h-3.5 w-3.5 text-ink" />
                     <span>Administrator</span>
                   </div>
                   <span className="text-[10px] text-slate-500 font-mono mt-0.5 truncate w-full">

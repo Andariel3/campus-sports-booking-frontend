@@ -20,11 +20,14 @@ export type Reservation = Schemas["ReservationRead"] & {
   totalPrice?: number;
 };
 export type ReservationCreate = Schemas["ReservationCreate"];
+export type Lobby = Schemas["LobbyRead"];
+export type WaitlistInfo = Schemas["WaitlistRead"];
+export type OpenLobby = Schemas["OpenLobby"];
 export type ReservationStatus = "ACTIVA" | "ANULATA" | "FINALIZATA" | "NEPREZENTARE";
 export type PaymentStatus = "ACHITATA" | "NEACHITATA";
 
 export type AvailabilitySlot = Schemas["AvailabilitySlot"];
-export type SlotStatus = "liber" | "ocupat" | "mentenanta";
+export type SlotStatus = AvailabilitySlot["status"];
 
 export type MaintenanceBlock = Schemas["MaintenanceBlockRead"];
 export type MaintenanceBlockCreate = Schemas["MaintenanceBlockCreate"];

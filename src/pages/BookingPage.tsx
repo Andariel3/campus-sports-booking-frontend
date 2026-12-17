@@ -5,10 +5,12 @@ import { format, startOfMonth, endOfMonth } from "date-fns";
 import { ro } from "date-fns/locale";
 import { apiClient } from "@/api/client";
 import { useAuth } from "@/features/auth/useAuth";
-import type { Resource, AvailabilitySlot, Reservation } from "@/api/types";
+import type { Resource, AvailabilitySlot, Reservation, OpenLobby } from "@/api/types";
 import { getSportImage } from "@/lib/sportImages";
 import { DateStrip } from "@/features/availability/DateStrip";
 import { TimeSlotGrid } from "@/features/availability/TimeSlotGrid";
+import { SlotDetailsDialog } from "@/features/availability/SlotDetailsDialog";
+import { OpenLobbiesSection } from "@/features/availability/OpenLobbiesSection";
 import { useAvailability, notifyAvailabilityChange } from "@/features/availability/useAvailability";
 import { BookingVerificationModal } from "@/features/reservations/BookingVerificationModal";
 import { BookingConfirmationView } from "@/features/reservations/BookingConfirmationView";
@@ -18,13 +20,21 @@ import {
   ShieldAlert, 
   CheckCircle2, 
   AlertCircle,
-  RefreshCw
+  RefreshCw,
+  Minus,
+  Plus,
+  Users
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+
+// Organizatorul + maxim 21 de coechipieri (aceeași limită ca în backend)
+const MAX_PLAYERS_NEEDED = 21;
 
 export function BookingPage() {
   const { resourceId } = useParams();
@@ -35,6 +45,19 @@ export function BookingPage() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   // Slotul orar selectat de utilizator
   const [selectedSlot, setSelectedSlot] = useState<AvailabilitySlot | null>(null);
+  // Interval rezervat deschis în detalii (echipă / listă de așteptare). Poate fi și din
+  // lista „Meciuri deschise”, deci pe alt teren / altă zi decât cele selectate.
+  const [details, setDetails] = useState<{
+    slot: AvailabilitySlot;
+    resourceId: number;
+    date: Date;
+  } | null>(null);
+  // Filtrul de deasupra grilei: „Toate” / „Doar meciuri deschise”
+  const [onlyOpenLobbies, setOnlyOpenLobbies] = useState(false);
+
+  // „Deschis altor studenți (caut coechipieri)”: câți jucători mai lipsesc
+  const [openLobby, setOpenLobby] = useState(false);
+  const [playersNeeded, setPlayersNeeded] = useState(1);
 
   // Stare pentru modalul de verificare și rezervarea confirmată
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
@@ -107,6 +130,8 @@ export function BookingPage() {
         resourceId: facility.id,
         start,
         end,
+        openLobby,
+        playersNeeded: openLobby ? playersNeeded : null,
       });
     },
     onSuccess: (newReservation) => {
@@ -118,7 +143,11 @@ export function BookingPage() {
 
       setIsVerificationOpen(false);
       setConfirmedReservation(newReservation);
-      toast.success("Rezervarea a fost confirmată cu succes!");
+      toast.success(
+        openLobby
+          ? "Rezervarea a fost creată! Ceilalți studenți se pot alătura echipei tale."
+          : "Rezervarea a fost confirmată cu succes!"
+      );
     },
     onError: (error: Error) => {
       toast.error(error.message || "A apărut o eroare la salvarea rezervării.");
@@ -135,6 +164,23 @@ export function BookingPage() {
     } else {
       setSelectedSlot(slot);
     }
+  };
+
+  const openLobbyDetails = (lobby: OpenLobby) => {
+    const start = new Date(lobby.start);
+    const end = new Date(lobby.end);
+    setDetails({
+      slot: {
+        startHour: start.getHours(),
+        endHour: end.getHours(),
+        status: "deschis",
+        reservationId: lobby.reservationId,
+        capacity: lobby.capacity,
+        filled: lobby.filled,
+      },
+      resourceId: lobby.resourceId,
+      date: start,
+    });
   };
 
   const handleOpenVerification = () => {
@@ -172,7 +218,7 @@ export function BookingPage() {
         <p className="text-sm text-muted-foreground">
           Nu am putut identifica terenul sau bazinul solicitat.
         </p>
-        <Button asChild className="rounded-xl bg-[#0F52BA]">
+        <Button asChild className="rounded-xl bg-primary">
           <Link to="/">Înapoi la facilități</Link>
         </Button>
       </div>
@@ -182,13 +228,13 @@ export function BookingPage() {
   const image = getSportImage(facility.sport, facility.type);
 
   return (
-    <div className="w-full bg-[#F8FAFC] pb-12">
+    <div className="w-full bg-background pb-12">
       {/* ───── Antet Navigare Înapoi conform Wireframe W3 ───── */}
-      <div className="bg-white border-b border-border/80 sticky top-16 z-30">
+      <div className="bg-card border-b border-border/80 sticky top-16 z-30">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-[#0F52BA] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-primary transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Înapoi</span>
@@ -196,7 +242,7 @@ export function BookingPage() {
           <span className="text-sm font-bold text-foreground">
             {facility.name}
           </span>
-          <Badge variant="secondary" className="bg-blue-50 text-[#0F52BA] font-bold text-xs uppercase">
+          <Badge variant="secondary" className="bg-primary/8 text-primary font-bold text-xs uppercase">
             {facility.sport}
           </Badge>
         </div>
@@ -204,7 +250,7 @@ export function BookingPage() {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Banner Facilitate */}
-        <Card className="rounded-2xl overflow-hidden border border-border/80 bg-white shadow-xs">
+        <Card className="rounded-2xl overflow-hidden border border-border/80 bg-card shadow-xs">
           <div className="relative h-44 sm:h-52 w-full overflow-hidden">
             <img
               src={image}
@@ -259,7 +305,7 @@ export function BookingPage() {
         )}
 
         {/* ───── Secțiunea Alege Ziua conform Wireframe W3 ───── */}
-        <Card className="rounded-2xl border border-border/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+        <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
               Alege ziua
@@ -283,8 +329,11 @@ export function BookingPage() {
           />
         </Card>
 
+        {/* ───── Meciuri deschise pe toate terenurile (caut coechipieri) ───── */}
+        {user && <OpenLobbiesSection onOpenLobby={openLobbyDetails} />}
+
         {/* ───── Secțiunea Grila de Intervale Orare ───── */}
-        <Card className="rounded-2xl border border-border/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+        <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-4">
           <div>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-foreground">Intervale orare</h3>
@@ -304,25 +353,55 @@ export function BookingPage() {
                   title="Actualizează acum orarul"
                   aria-label="Actualizează acum orarul"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${isFetchingSlots ? "animate-spin text-[#0F52BA]" : ""}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 ${isFetchingSlots ? "animate-spin text-primary" : ""}`} />
                 </Button>
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               Selectează un interval liber pentru a continua cu rezervarea. Orarul se actualizează automat fără refresh.
             </p>
+            <div
+              role="group"
+              aria-label="Filtru intervale"
+              className="mt-3 inline-flex rounded-xl border border-border bg-muted/40 p-0.5"
+            >
+              {[
+                { value: false, label: "Toate" },
+                { value: true, label: "Doar meciuri deschise" },
+              ].map((option) => (
+                <button
+                  key={option.label}
+                  type="button"
+                  aria-pressed={onlyOpenLobbies === option.value}
+                  onClick={() => setOnlyOpenLobbies(option.value)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    onlyOpenLobbies === option.value
+                      ? "bg-card text-foreground shadow-2xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <TimeSlotGrid
             slots={slots}
             selectedSlot={selectedSlot}
             onSelectSlot={handleSelectSlot}
+            onOpenSlotDetails={
+              user
+                ? (slot) => setDetails({ slot, resourceId: facility.id, date: selectedDate })
+                : undefined
+            }
+            onlyOpenLobbies={onlyOpenLobbies}
             isLoading={isLoadingSlots}
           />
         </Card>
 
         {/* ───── Panoul Sumar Rezervare conform Wireframe W3 ───── */}
-        <Card className="rounded-2xl border border-border/80 bg-white p-5 sm:p-6 shadow-xs">
+        <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs">
           <CardContent className="p-0 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/60">
               <div>
@@ -336,10 +415,70 @@ export function BookingPage() {
 
               <div className="sm:text-right">
                 <span className="text-xs text-muted-foreground block font-medium">Total (plata la recepție)</span>
-                <span className="text-xl sm:text-2xl font-black text-[#0F52BA]">
+                <span className="text-xl sm:text-2xl font-black text-primary">
                   {selectedSlot ? `${totalPrice} lei` : "—"}
                 </span>
               </div>
+            </div>
+
+            {/* Rezervare deschisă: caut coechipieri */}
+            <div className="rounded-xl border border-border/70 p-3 space-y-3">
+              <div className="flex items-start gap-2.5">
+                <Checkbox
+                  id="open-lobby"
+                  checked={openLobby}
+                  onCheckedChange={(checked) => setOpenLobby(checked === true)}
+                  className="mt-0.5"
+                />
+                <div className="space-y-0.5">
+                  <Label htmlFor="open-lobby" className="text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
+                    <Users className="h-4 w-4 text-sky-700" aria-hidden="true" />
+                    Deschis altor studenți (caut coechipieri)
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Intervalul apare în orar ca „caută coechipieri” până se completează echipa.
+                  </p>
+                </div>
+              </div>
+
+              {openLobby && (
+                <div className="flex items-center justify-between gap-3 pl-7">
+                  <span id="players-needed-label" className="text-xs font-medium text-foreground">
+                    Jucători necesari
+                  </span>
+                  <div
+                    role="group"
+                    aria-labelledby="players-needed-label"
+                    className="inline-flex items-center rounded-lg border border-border"
+                  >
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      aria-label="Mai puțini jucători"
+                      disabled={playersNeeded <= 1}
+                      onClick={() => setPlayersNeeded((n) => Math.max(1, n - 1))}
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </Button>
+                    <span className="w-8 text-center text-sm font-bold tabular-nums" aria-live="polite">
+                      {playersNeeded}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      aria-label="Mai mulți jucători"
+                      disabled={playersNeeded >= MAX_PLAYERS_NEEDED}
+                      onClick={() => setPlayersNeeded((n) => Math.min(MAX_PLAYERS_NEEDED, n + 1))}
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Componenta vizuală Limita ta lunară conform task-ului IP-45 */}
@@ -356,7 +495,7 @@ export function BookingPage() {
             <Button
               onClick={handleOpenVerification}
               disabled={!selectedSlot || isLimitReached || isBlocked}
-              className="w-full h-12 rounded-xl bg-[#0F52BA] hover:bg-[#1E40AF] text-white font-bold text-sm shadow-md shadow-[#0F52BA]/20 transition-all disabled:opacity-50"
+              className="w-full h-12 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm transition-all disabled:opacity-50"
             >
               Confirmă rezervarea
             </Button>
@@ -383,8 +522,18 @@ export function BookingPage() {
           errorMessage={createReservationMutation.error ? (createReservationMutation.error as Error).message : null}
           studentReservationsCount={studentReservationsCount}
           maxMonthlyLimit={maxMonthlyLimit}
+          playersNeeded={openLobby ? playersNeeded : null}
         />
       )}
+
+      {/* Detalii interval rezervat: alăturare la echipă / listă de așteptare */}
+      <SlotDetailsDialog
+        slot={details?.slot ?? null}
+        resourceId={details?.resourceId ?? facility.id}
+        dateStr={format(details?.date ?? selectedDate, "yyyy-MM-dd")}
+        selectedDate={details?.date ?? selectedDate}
+        onClose={() => setDetails(null)}
+      />
     </div>
   );
 }

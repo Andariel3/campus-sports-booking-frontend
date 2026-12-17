@@ -1,23 +1,30 @@
 import { Link } from "react-router-dom";
-import { Dumbbell } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface LogoProps {
   className?: string;
+  tone?: "ink" | "paper";
 }
 
-export function Logo({ className = "" }: LogoProps) {
+export function Logo({ className = "", tone = "ink" }: LogoProps) {
   return (
-    <Link to="/" className={`inline-flex items-center gap-2.5 font-bold tracking-tight text-primary hover:opacity-90 transition-opacity ${className}`}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-        <Dumbbell className="h-5 w-5" />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="text-base font-extrabold text-foreground">USV Sport</span>
-        <span className="text-[10px] font-medium tracking-normal text-muted-foreground uppercase">Campus Sports</span>
-      </span>
+    <Link
+      to="/"
+      aria-label="USV Sport · pagina principală"
+      className={cn(
+        "group inline-flex items-baseline gap-1.5 leading-none",
+        tone === "ink" ? "text-ink" : "text-paper",
+        className
+      )}
+    >
+      <span className="font-display text-[22px] font-extrabold tracking-[-0.04em]">USV</span>
+      <span
+        aria-hidden="true"
+        className="inline-block h-[7px] w-[7px] translate-y-[-1px] rounded-full bg-primary transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-125"
+      />
+      <span className="font-display text-[22px] font-medium tracking-[-0.03em] opacity-80">Sport</span>
     </Link>
   );
 }
 
 export default Logo;
-

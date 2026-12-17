@@ -33,7 +33,7 @@ export function MonthlyLimitCard({
     : isFull
       ? "bg-amber-500"
       : usedCount === 2
-        ? "bg-[#0F52BA]"
+        ? "bg-primary"
         : "bg-emerald-500";
 
   // Stare pentru cont blocat
@@ -70,7 +70,7 @@ export function MonthlyLimitCard({
             <Sparkles className="h-3 w-3 text-amber-500" />
             Limita ta lunară
           </span>
-          <span className="text-[#0F52BA] font-black">
+          <span className="text-primary font-black">
             {showNextPreview ? `${usedCount} / ${maxLimit} → ${nextCount} / ${maxLimit}` : `${usedCount} / ${maxLimit}`}
           </span>
         </div>
@@ -98,11 +98,11 @@ export function MonthlyLimitCard({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <span className="text-xs font-bold text-foreground">Limita ta lunară</span>
-            <Badge variant="secondary" className="bg-blue-50 text-[#0F52BA] text-[10px] font-semibold px-2">
+            <Badge variant="secondary" className="bg-primary/8 text-primary text-[10px] font-semibold px-2">
               Student
             </Badge>
           </div>
-          <span className="text-sm font-black text-[#0F52BA]">
+          <span className="text-sm font-black text-primary">
             {usedCount} / {maxLimit}
           </span>
         </div>

@@ -65,7 +65,7 @@ export function AdminUsersList() {
   return (
     <div className="space-y-4">
       {/* Filtre și Căutare */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-4 rounded-2xl border border-slate-200/90 shadow-xs">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <Input
@@ -83,7 +83,7 @@ export function AdminUsersList() {
               type="button"
               onClick={() => setRoleFilter("all")}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${
-                roleFilter === "all" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-900"
+                roleFilter === "all" ? "bg-card text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               Toți ({users.length})
@@ -92,7 +92,7 @@ export function AdminUsersList() {
               type="button"
               onClick={() => setRoleFilter("student")}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${
-                roleFilter === "student" ? "bg-white text-blue-700 shadow-2xs" : "text-slate-500 hover:text-slate-900"
+                roleFilter === "student" ? "bg-card text-primary-hover shadow-2xs" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               Studenți
@@ -101,7 +101,7 @@ export function AdminUsersList() {
               type="button"
               onClick={() => setRoleFilter("administrator")}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${
-                roleFilter === "administrator" ? "bg-white text-purple-700 shadow-2xs" : "text-slate-500 hover:text-slate-900"
+                roleFilter === "administrator" ? "bg-card text-ink shadow-2xs" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               Admini
@@ -116,19 +116,19 @@ export function AdminUsersList() {
             className="h-9 w-9 p-0 rounded-xl text-slate-600"
             title="Reîmprospătează"
           >
-            <RefreshCw className={`h-4 w-4 ${isRefetching ? "animate-spin text-[#0F52BA]" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${isRefetching ? "animate-spin text-primary" : ""}`} />
           </Button>
         </div>
       </div>
 
       {/* Lista utilizatorilor */}
       {isLoading ? (
-        <div className="p-8 text-center bg-white rounded-2xl border border-slate-200">
-          <Loader2 className="h-6 w-6 animate-spin text-[#0F52BA] mx-auto mb-2" />
+        <div className="p-8 text-center bg-card rounded-2xl border border-slate-200">
+          <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto mb-2" />
           <p className="text-xs text-slate-500">Se încarcă lista de utilizatori...</p>
         </div>
       ) : filteredUsers.length === 0 ? (
-        <Card className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center space-y-2">
+        <Card className="rounded-2xl border border-dashed border-slate-300 bg-card p-8 text-center space-y-2">
           <User className="h-8 w-8 text-slate-300 mx-auto" />
           <h4 className="text-sm font-bold text-slate-800">Niciun utilizator găsit</h4>
           <p className="text-xs text-slate-400">Verifică termenul căutat sau filtrele active.</p>
@@ -143,7 +143,7 @@ export function AdminUsersList() {
             return (
               <Card
                 key={u.id}
-                className={`rounded-2xl border p-4 bg-white shadow-2xs transition-all ${
+                className={`rounded-2xl border p-4 bg-card shadow-2xs transition-all ${
                   isBlocked ? "border-rose-300 bg-rose-50/20" : "border-slate-200"
                 }`}
               >
@@ -152,10 +152,10 @@ export function AdminUsersList() {
                     <div
                       className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                         isAdmin
-                          ? "bg-purple-50 text-purple-700"
+                          ? "bg-ink/5 text-ink"
                           : isBlocked
                             ? "bg-rose-100 text-rose-700"
-                            : "bg-blue-50 text-[#0F52BA]"
+                            : "bg-primary/8 text-primary"
                       }`}
                     >
                       {isAdmin ? <Shield className="h-5 w-5" /> : <User className="h-5 w-5" />}
@@ -168,8 +168,8 @@ export function AdminUsersList() {
                           variant="secondary"
                           className={`text-[10px] py-0 px-1.5 font-semibold capitalize ${
                             isAdmin
-                              ? "bg-purple-100 text-purple-800"
-                              : "bg-blue-50 text-blue-800"
+                              ? "bg-ink/8 text-ink"
+                              : "bg-primary/8 text-primary-hover"
                           }`}
                         >
                           {u.role}
@@ -197,7 +197,7 @@ export function AdminUsersList() {
                 <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-3 text-slate-500">
                     <span className="flex items-center gap-1 font-medium">
-                      <CalendarCheck className="h-3.5 w-3.5 text-[#0F52BA]" />
+                      <CalendarCheck className="h-3.5 w-3.5 text-primary" />
                       Luna aceasta:{" "}
                       <strong className="text-slate-800 font-bold">
                         {u.reservationsThisMonth || 0}

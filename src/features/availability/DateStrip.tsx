@@ -33,12 +33,12 @@ export function DateStrip({ selectedDate, onSelectDate, maxDays = 14 }: DateStri
                 "relative flex min-h-[66px] min-w-[62px] select-none flex-col items-center justify-center rounded-2xl border p-2.5 transition-all duration-150 touch-manipulation sm:min-w-[70px]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                 isSelected
-                  ? "border-primary bg-primary font-bold text-primary-foreground shadow-md shadow-primary/25 motion-safe:scale-[1.03]"
+                  ? "border-primary bg-primary font-bold text-primary-foreground motion-safe:scale-[1.03]"
                   : isBeyondLimit
                     ? "cursor-not-allowed border-border/40 bg-slate-100 text-muted-foreground/40 opacity-40"
                     : isToday
-                      ? "cursor-pointer border-primary/40 bg-white text-foreground shadow-2xs hover:border-primary hover:bg-slate-50"
-                      : "cursor-pointer border-border/80 bg-white text-foreground shadow-2xs hover:border-primary/50 hover:bg-slate-50"
+                      ? "cursor-pointer border-primary/40 bg-card text-foreground shadow-2xs hover:border-primary hover:bg-slate-50"
+                      : "cursor-pointer border-border/80 bg-card text-foreground shadow-2xs hover:border-primary/50 hover:bg-slate-50"
               )}
               title={isBeyondLimit ? "Regulament USV: maxim 14 zile în avans" : undefined}
             >
@@ -83,7 +83,7 @@ export function DateStrip({ selectedDate, onSelectDate, maxDays = 14 }: DateStri
           <span className="text-[11px] font-medium">Liber</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-blue-100" />
+          <span className="h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-primary/15" />
           <span className="text-[11px] font-medium">Selectat</span>
         </div>
         <div className="flex items-center gap-1.5">
