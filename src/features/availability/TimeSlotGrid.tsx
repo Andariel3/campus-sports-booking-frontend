@@ -1,6 +1,7 @@
 import type { AvailabilitySlot } from "@/api/types";
 import { cn } from "@/lib/utils";
 import {
+  AlertTriangle,
   Check,
   Wrench,
   Ban,
@@ -23,6 +24,9 @@ interface TimeSlotGridProps {
   /** Filtrul „Doar meciuri deschise”: se afișează doar echipele care caută coechipieri */
   onlyOpenLobbies?: boolean;
   isLoading?: boolean;
+  /** Orarul nu s-a putut încărca (rețea / server) */
+  isError?: boolean;
+  onRetry?: () => void;
 }
 
 // Intervalele zilei sunt grupate pe momente, ca orarul să se citească mai ușor pe mobil
@@ -177,6 +181,8 @@ export function TimeSlotGrid({
   onOpenSlotDetails,
   onlyOpenLobbies = false,
   isLoading = false,
+  isError = false,
+  onRetry,
 }: TimeSlotGridProps) {
   if (isLoading) {
     return (
@@ -184,6 +190,27 @@ export function TimeSlotGrid({
         {Array.from({ length: 8 }).map((_, i) => (
           <Skeleton key={i} className="h-16 rounded-2xl" />
         ))}
+      </div>
+    );
+  }
+
+  // IP-80: la eroare nu se mai afișează intervale inventate, ci un mesaj și reîncercare
+  if (isError) {
+    return (
+      <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+        <AlertTriangle className="mx-auto mb-2 h-8 w-8 text-red-600" aria-hidden="true" />
+        <p className="text-xs font-semibold text-red-800 sm:text-sm">
+          Nu am putut încărca orarul pentru această zi.
+        </p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-3 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+          >
+            Reîncearcă
+          </button>
+        )}
       </div>
     );
   }
@@ -196,7 +223,7 @@ export function TimeSlotGrid({
           aria-hidden="true"
         />
         <p className="text-xs font-semibold text-foreground sm:text-sm">
-          Nu sunt intervale disponibile pentru această dată.
+          Facilitatea nu are program de rezervări în această zi.
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Te rugăm să alegi o altă zi din calendar.
