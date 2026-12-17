@@ -38,6 +38,35 @@ export function authHeaders(): Record<string, string> {
   };
 }
 
+const AUTH_PAGES = ["/login", "/inregistrare", "/parola-uitata"];
+
+/**
+ * IP-84: un 401 la o cerere trimisă cu token înseamnă sesiune expirată sau invalidă.
+ * Se șterge sesiunea și se merge la /login?expirat=1 („Sesiunea ta a expirat”).
+ * Fără token (vizitator) sau pe paginile de autentificare nu se face nimic.
+ */
+export function handleUnauthorized(status: number): void {
+  if (status !== 401 || !getAuthToken()) return;
+  if (AUTH_PAGES.some((page) => window.location.pathname.startsWith(page))) return;
+  expireSession();
+}
+
+/** Șterge sesiunea și redirecționează la login cu mesajul de sesiune expirată. */
+export function expireSession(): void {
+  for (const storage of [sessionStorage, localStorage]) {
+    storage.removeItem(TOKEN_KEY);
+    storage.removeItem("usv_user");
+  }
+  window.location.assign("/login?expirat=1");
+}
+
+/** fetch pentru cererile care nu trec prin openapi-fetch, cu aceeași tratare a lui 401. */
+export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(input, init);
+  handleUnauthorized(response.status);
+  return response;
+}
+
 export class ApiError extends Error {
   public status: number;
   public detail?: string;
@@ -60,19 +89,7 @@ const authMiddleware: Middleware = {
     return request;
   },
   async onResponse({ response }) {
-    if (response.status === 401) {
-      if (
-        !window.location.pathname.startsWith("/login") &&
-        !window.location.pathname.startsWith("/inregistrare") &&
-        !window.location.pathname.startsWith("/parola-uitata")
-      ) {
-        sessionStorage.removeItem("usv_token");
-        sessionStorage.removeItem("usv_user");
-        localStorage.removeItem("usv_token");
-        localStorage.removeItem("usv_user");
-        window.location.href = "/login?expirat=1";
-      }
-    }
+    handleUnauthorized(response.status);
     return response;
   },
 };
@@ -111,7 +128,7 @@ async function handleResult<T>(
  * maparea generică ar transforma orice 409 în „interval ocupat”.
  */
 async function slotRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const rawRes = await fetch(`${API_BASE_URL}${path}`, { ...init, headers: authHeaders() });
+  const rawRes = await apiFetch(`${API_BASE_URL}${path}`, { ...init, headers: authHeaders() });
   const data = await rawRes.json().catch(() => ({}));
   if (!rawRes.ok) {
     const detail = typeof data?.detail === "string" ? data.detail : undefined;
@@ -136,7 +153,7 @@ export const apiClient = {
       formBody.append("password", password);
 
       try {
-        const rawRes = await fetch(`${API_BASE_URL}/auth/login`, {
+        const rawRes = await apiFetch(`${API_BASE_URL}/auth/login`, {
           method: "POST",
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
@@ -181,7 +198,7 @@ export const apiClient = {
       const firstName = parts[0] || data.fullName.trim();
       const lastName = parts.slice(1).join(" ") || "Student";
 
-      const rawRes = await fetch(`${API_BASE_URL}/auth/register`, {
+      const rawRes = await apiFetch(`${API_BASE_URL}/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -213,7 +230,7 @@ export const apiClient = {
     },
 
     me: async (): Promise<User> => {
-      const rawRes = await fetch(`${API_BASE_URL}/users/me`, {
+      const rawRes = await apiFetch(`${API_BASE_URL}/users/me`, {
         headers: authHeaders(),
       });
 
@@ -305,7 +322,7 @@ export const apiClient = {
       if (params?.from) url.searchParams.append("from", params.from);
       if (params?.to) url.searchParams.append("to", params.to);
 
-      const rawRes = await fetch(url.toString(), {
+      const rawRes = await apiFetch(url.toString(), {
         headers: authHeaders(),
       });
 
@@ -324,7 +341,7 @@ export const apiClient = {
     },
 
     get: async (id: number): Promise<Reservation> => {
-      const rawRes = await fetch(`${API_BASE_URL}/reservations/${id}`, {
+      const rawRes = await apiFetch(`${API_BASE_URL}/reservations/${id}`, {
         headers: authHeaders(),
       });
 
@@ -343,7 +360,7 @@ export const apiClient = {
     },
 
     create: async (data: ReservationCreate): Promise<Reservation> => {
-      const rawRes = await fetch(`${API_BASE_URL}/reservations`, {
+      const rawRes = await apiFetch(`${API_BASE_URL}/reservations`, {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({
@@ -367,7 +384,7 @@ export const apiClient = {
     },
 
     cancel: async (id: number): Promise<Reservation> => {
-      const rawRes = await fetch(`${API_BASE_URL}/reservations/${id}`, {
+      const rawRes = await apiFetch(`${API_BASE_URL}/reservations/${id}`, {
         method: "DELETE",
         headers: authHeaders(),
       });
@@ -385,7 +402,7 @@ export const apiClient = {
     },
 
     setPayment: async (id: number, paymentStatus: PaymentStatus): Promise<Reservation> => {
-      const rawRes = await fetch(`${API_BASE_URL}/reservations/${id}/payment`, {
+      const rawRes = await apiFetch(`${API_BASE_URL}/reservations/${id}/payment`, {
         method: "PATCH",
         headers: authHeaders(),
         body: JSON.stringify({ paymentStatus }),
@@ -404,7 +421,7 @@ export const apiClient = {
     },
 
     markNoShow: async (id: number): Promise<Reservation> => {
-      const rawRes = await fetch(`${API_BASE_URL}/reservations/${id}/no-show`, {
+      const rawRes = await apiFetch(`${API_BASE_URL}/reservations/${id}/no-show`, {
         method: "POST",
         headers: authHeaders(),
       });
@@ -456,7 +473,7 @@ export const apiClient = {
       if (params?.role) url.searchParams.append("role", params.role);
       if (params?.blocked !== undefined) url.searchParams.append("blocked", String(params.blocked));
 
-      const rawRes = await fetch(url.toString(), {
+      const rawRes = await apiFetch(url.toString(), {
         headers: authHeaders(),
       });
 
@@ -478,7 +495,7 @@ export const apiClient = {
     },
 
     unblock: async (userId: number): Promise<User> => {
-      const rawRes = await fetch(`${API_BASE_URL}/users/${userId}/unblock`, {
+      const rawRes = await apiFetch(`${API_BASE_URL}/users/${userId}/unblock`, {
         method: "POST",
         headers: authHeaders(),
       });
