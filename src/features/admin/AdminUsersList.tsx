@@ -220,7 +220,7 @@ export function AdminUsersList() {
                       size="sm"
                       disabled={unblockMutation.isPending}
                       onClick={() => unblockMutation.mutate(u.id)}
-                      className="h-8 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                      className="h-8 text-xs font-semibold rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs"
                     >
                       <Unlock className="h-3.5 w-3.5 mr-1" />
                       Deblochează

@@ -178,7 +178,7 @@ export function LivePreview({ resources, isLoggedIn }: LivePreviewProps) {
                       "tabular flex h-8 items-center justify-center rounded-md text-[11.5px] font-semibold",
                       s.free
                         ? "bg-success/12 text-success ring-1 ring-inset ring-success/20"
-                        : "bg-muted text-muted-foreground/60 line-through decoration-1"
+                        : "bg-muted text-muted-foreground line-through decoration-1"
                     )}
                   >
                     {String(s.startHour).padStart(2, "0")}

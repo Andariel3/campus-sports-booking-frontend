@@ -196,6 +196,7 @@ export function AdminBookingsList({
             <Calendar className="h-4 w-4 text-primary" />
             <Input
               type="date"
+              aria-label="Data rezervărilor"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
               className="h-9 w-40 text-xs rounded-xl font-medium border-slate-200"
@@ -204,7 +205,10 @@ export function AdminBookingsList({
 
           <div className="w-48">
             <Select value={selectedResourceId} onValueChange={setSelectedResourceId}>
-              <SelectTrigger className="h-9 text-xs rounded-xl border-slate-200">
+              <SelectTrigger
+                aria-label="Filtrează după facilitate"
+                className="h-9 text-xs rounded-xl border-slate-200"
+              >
                 <SelectValue placeholder="Toate facilitățile" />
               </SelectTrigger>
               <SelectContent>
@@ -273,12 +277,12 @@ export function AdminBookingsList({
       {/* ───── LISTA REZERVĂRILOR ZILEI (Wireframe W6) ───── */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <span>Rezervările zilei:</span>
             <span className="text-primary capitalize font-extrabold">
               {format(new Date(selectedDate), "EEEE, d MMMM yyyy", { locale: ro })}
             </span>
-          </h3>
+          </h2>
           <span className="text-xs text-slate-500 font-medium">
             {filteredReservations.length} rezervări găsite
           </span>
@@ -312,7 +316,7 @@ export function AdminBookingsList({
                   key={reservation.id}
                   className={`rounded-2xl border bg-card p-4 shadow-2xs transition-all ${
                     isCancelled
-                      ? "border-slate-200 opacity-60 bg-slate-50/50"
+                      ? "border-dashed border-slate-300 bg-slate-50"
                       : isNoShow
                         ? "border-rose-200 bg-rose-50/30"
                         : "border-slate-200 hover:border-primary/25"
@@ -328,7 +332,7 @@ export function AdminBookingsList({
                         <Badge variant="secondary" className="bg-slate-100 text-slate-600 text-[10px] py-0 px-1.5 font-normal">
                           {reservation.userEmail || "student"}
                         </Badge>
-                        <span className="text-[11px] font-mono text-slate-400">
+                        <span className="text-[11px] font-mono text-slate-600">
                           #USV-{reservation.id}
                         </span>
                       </div>
@@ -389,7 +393,7 @@ export function AdminBookingsList({
                             className={`h-8 text-xs font-semibold rounded-xl ${
                               isPaid
                                 ? "border-slate-200 text-slate-700 hover:bg-slate-50"
-                                : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                                : "bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs"
                             }`}
                           >
                             {isPaid ? "Setează neachitat" : "Marchează achitat"}

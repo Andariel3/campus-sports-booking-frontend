@@ -17,11 +17,11 @@ export function Logo({ className = "", tone = "ink" }: LogoProps) {
         className
       )}
     >
-      <span className="font-display text-[22px] font-extrabold tracking-[-0.04em]">USV</span>
+      <span className="font-display text-[22px] font-extrabold tracking-[-0.04em]">USV</span>{" "}
       <span
         aria-hidden="true"
         className="inline-block h-[7px] w-[7px] translate-y-[-1px] rounded-full bg-primary transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-125"
-      />
+      />{" "}
       <span className="font-display text-[22px] font-medium tracking-[-0.03em] opacity-80">Sport</span>
     </Link>
   );
