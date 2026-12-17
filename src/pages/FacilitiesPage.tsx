@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/useAuth";
 import { apiClient } from "@/api/client";
 import type { Resource, Reservation } from "@/api/types";
-import { getSportImage } from "@/lib/sportImages";
+import { SportImage } from "@/components/SportImage";
 import { 
   Dumbbell, 
   Clock, 
@@ -287,7 +287,6 @@ export default function FacilitiesPage() {
         {!isLoading && !isError && filteredResources.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredResources.map((facility) => {
-              const image = getSportImage(facility.sport, facility.type);
               const subtitle = getFacilitySubtitle(facility.sport, facility.description);
               const priceLabel =
                 facility.type === "bazin" || facility.sport.toLowerCase().includes("inot")
@@ -301,11 +300,11 @@ export default function FacilitiesPage() {
                 >
                   {/* Imagine cu overlay și badge-uri semantice */}
                   <div className="relative aspect-16/10 w-full overflow-hidden bg-slate-100">
-                    <img
-                      src={image}
-                      alt={facility.name}
+                    <SportImage
+                      sport={facility.sport}
+                      type={facility.type}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      loading="lazy"
                     />
 
                     {/* Badge semantic: Disponibil (Verde conform specificației) */}
@@ -426,11 +425,11 @@ export default function FacilitiesPage() {
             <div className="space-y-4 pt-1">
               {/* Fotografie facilitate */}
               <div className="aspect-16/10 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs">
-                <img
-                  src={getSportImage(activeFacility.sport, activeFacility.type)}
-                  alt={activeFacility.name}
+                <SportImage
+                  sport={activeFacility.sport}
+                  type={activeFacility.type}
+                  sizes="(min-width: 640px) 28rem, 100vw"
                   className="h-full w-full object-cover"
-                  decoding="async"
                 />
               </div>
 

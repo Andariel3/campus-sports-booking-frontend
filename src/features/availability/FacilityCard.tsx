@@ -4,7 +4,7 @@ import type { Resource } from "@/api/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getSportImage } from "@/lib/sportImages";
+import { SportImage } from "@/components/SportImage";
 
 interface FacilityCardProps {
   facility: Resource;
@@ -13,17 +13,16 @@ interface FacilityCardProps {
 }
 
 export function FacilityCard({ facility, isLimitReached = false, isBlocked = false }: FacilityCardProps) {
-  const image = getSportImage(facility.sport, facility.type);
   const isBookingDisabled = isLimitReached || isBlocked;
 
   return (
     <Card className="overflow-hidden border border-border/80 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col group">
       <div className="relative aspect-16/9 w-full overflow-hidden bg-muted">
-        <img
-          src={image}
-          alt={facility.name}
+        <SportImage
+          sport={facility.sport}
+          type={facility.type}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          loading="lazy"
         />
         <div className="absolute top-3 left-3 flex gap-2">
           <Badge variant="secondary" className="bg-white/95 text-foreground font-semibold shadow-xs backdrop-blur-xs">

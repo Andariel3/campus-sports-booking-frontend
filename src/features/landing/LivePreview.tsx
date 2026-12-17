@@ -6,7 +6,7 @@ import { addDays, format } from "date-fns";
 import { ArrowRight } from "lucide-react";
 import { apiClient } from "@/api/client";
 import type { Resource } from "@/api/types";
-import { getSportImage } from "@/lib/sportImages";
+import { getSportPhoto } from "@/lib/sportImages";
 import { cn } from "@/lib/utils";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -68,7 +68,7 @@ export function LivePreview({ resources, isLoggedIn }: LivePreviewProps) {
   }));
   const freeCount = board.filter((s) => s.free).length;
 
-  const image = active ? getSportImage(active.sport, active.type) : getSportImage("fotbal");
+  const photo = active ? getSportPhoto(active.sport, active.type) : getSportPhoto("fotbal");
   const bookHref = active ? (isLoggedIn ? `/rezerva/${active.id}` : "/login") : "/facilitati";
 
   return (
@@ -77,9 +77,13 @@ export function LivePreview({ resources, isLoggedIn }: LivePreviewProps) {
       <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] xl:aspect-[5/6]">
         <AnimatePresence initial={false}>
           <motion.img
-            key={image}
-            src={image}
-            alt={active ? active.name : "Teren de fotbal sintetic USV"}
+            key={photo.src}
+            src={photo.src}
+            srcSet={photo.srcSet}
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            width={photo.width}
+            height={photo.height}
+            alt={photo.alt}
             initial={{ opacity: 0, scale: 1.04, filter: "blur(6px)" }}
             animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
