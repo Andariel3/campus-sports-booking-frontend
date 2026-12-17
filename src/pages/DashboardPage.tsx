@@ -318,7 +318,7 @@ export default function DashboardPage() {
       )}
 
       {/* Conținut în funcție de tab-ul selectat */}
-      <main className="mx-auto max-w-7xl flex-1 px-4 py-6 sm:px-8 w-full space-y-6">
+      <div className="mx-auto max-w-7xl flex-1 px-4 py-6 sm:px-8 w-full space-y-6">
         {adminSection === "bookings" && (
           <AdminBookingsList
             onOpenMaintenanceModal={() => setMaintenanceModalOpen(true)}
@@ -527,7 +527,7 @@ export default function DashboardPage() {
             </Card>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Modal Adăugare / Editare Resursă */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
