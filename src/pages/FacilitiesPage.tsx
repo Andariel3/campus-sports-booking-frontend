@@ -196,6 +196,7 @@ export default function FacilitiesPage() {
 
               <div className="relative shrink-0">
                 <select
+                  aria-label="Sortează facilitățile"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
                   className="h-9 px-3 pr-8 rounded-xl bg-slate-50 border border-border text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer appearance-none"
@@ -250,7 +251,7 @@ export default function FacilitiesPage() {
         {isError && (
           <div className="p-8 text-center rounded-2xl bg-card border border-border shadow-xs max-w-md mx-auto space-y-3">
             <AlertCircle className="h-10 w-10 text-rose-500 mx-auto" />
-            <h3 className="text-base font-bold text-foreground">Nu s-au putut încărca facilitățile</h3>
+            <h2 className="text-base font-bold text-foreground">Nu s-au putut încărca facilitățile</h2>
             <p className="text-xs text-muted-foreground">
               A apărut o problemă de comunicare cu serverul bazei sportive.
             </p>
@@ -264,7 +265,7 @@ export default function FacilitiesPage() {
         {!isLoading && !isError && filteredResources.length === 0 && (
           <div className="p-12 text-center rounded-2xl bg-card border border-border shadow-xs max-w-md mx-auto space-y-3">
             <Dumbbell className="h-10 w-10 text-muted-foreground/50 mx-auto" />
-            <h3 className="text-base font-bold text-foreground">Nicio facilitate găsită</h3>
+            <h2 className="text-base font-bold text-foreground">Nicio facilitate găsită</h2>
             <p className="text-xs text-muted-foreground">
               Nu există terenuri sau bazine care să corespundă criteriilor de căutare selectate.
             </p>
@@ -332,9 +333,9 @@ export default function FacilitiesPage() {
                   <CardContent className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                        <h2 className="text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
                           {facility.name}
-                        </h3>
+                        </h2>
                       </div>
                       <p className="text-xs text-muted-foreground font-medium">
                         {subtitle}

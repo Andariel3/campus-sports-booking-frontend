@@ -19,7 +19,7 @@ export function AppFooter() {
         </div>
 
         <nav className="md:col-span-3 md:col-start-7" aria-label="Linkuri subsol">
-          <p className="mb-3 text-xs font-semibold text-paper/45">Platformă</p>
+          <p className="mb-3 text-xs font-semibold text-paper/70">Platformă</p>
           <ul className="space-y-2 text-sm">
             <li>
               <Link to="/facilitati" className="link-draw pb-0.5 text-paper/85 hover:text-paper">
@@ -40,7 +40,7 @@ export function AppFooter() {
         </nav>
 
         <div className="md:col-span-3">
-          <p className="mb-3 text-xs font-semibold text-paper/45">Contact</p>
+          <p className="mb-3 text-xs font-semibold text-paper/70">Contact</p>
           <ul className="space-y-2 text-sm">
             <li>
               <a href="mailto:baza.sportiva@usv.ro" className="link-draw pb-0.5 text-paper/85 hover:text-paper">
@@ -63,7 +63,7 @@ export function AppFooter() {
           </ul>
         </div>
 
-        <div className="md:col-span-12 flex flex-col gap-2 border-t border-paper/10 pt-6 text-xs text-paper/45 sm:flex-row sm:justify-between">
+        <div className="md:col-span-12 flex flex-col gap-2 border-t border-paper/10 pt-6 text-xs text-paper/70 sm:flex-row sm:justify-between">
           <p>© {currentYear} USV Sport · Universitatea „Ștefan cel Mare” din Suceava</p>
           <p>Rezervări online pentru studenți și cadre didactice</p>
         </div>

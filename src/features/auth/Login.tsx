@@ -235,10 +235,10 @@ export function Login() {
             {/* Secțiune acces rapid cu date de test reale din baza de date */}
             <div className="pt-4 border-t border-slate-100 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
                   Acces rapid pentru testare
                 </span>
-                <span className="text-[10px] text-emerald-600 font-medium flex items-center gap-1">
+                <span className="text-[10px] text-emerald-700 font-medium flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3" /> Conturi active
                 </span>
               </div>
@@ -255,7 +255,7 @@ export function Login() {
                   <span className="text-[10px] text-slate-500 font-mono mt-0.5 truncate w-full">
                     student@student.usv.ro
                   </span>
-                  <span className="text-[9px] text-slate-400 font-mono">
+                  <span className="text-[9px] text-slate-600 font-mono">
                     parolă: student123
                   </span>
                 </button>
@@ -272,7 +272,7 @@ export function Login() {
                   <span className="text-[10px] text-slate-500 font-mono mt-0.5 truncate w-full">
                     admin@usv.ro
                   </span>
-                  <span className="text-[9px] text-slate-400 font-mono">
+                  <span className="text-[9px] text-slate-600 font-mono">
                     parolă: admin123
                   </span>
                 </button>
