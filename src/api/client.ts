@@ -7,6 +7,8 @@ import type {
   User,
   Reservation,
   ReservationCreate,
+  RecurringReservationCreate,
+  RecurringSeries,
   AvailabilitySlot,
   Lobby,
   OpenLobby,
@@ -416,6 +418,19 @@ export const apiClient = {
     },
 
     /** Organizatorul, sportul și echipa unui interval rezervat. */
+    /** Rezervare săptămânală (IP-70): seria se creează doar dacă toate aparițiile sunt valide */
+    createRecurring: (data: RecurringReservationCreate) =>
+      slotRequest<RecurringSeries>("/reservations/recurring", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+
+    /** Anulează aparițiile viitoare ale seriei care se mai pot anula (≥ 2 ore înainte) */
+    cancelSeries: (seriesId: string) =>
+      slotRequest<Reservation[]>(`/reservations/series/${encodeURIComponent(seriesId)}`, {
+        method: "DELETE",
+      }),
+
     lobby: (id: number) => slotRequest<Lobby>(`/reservations/${id}/lobby`),
 
     joinLobby: (id: number) =>

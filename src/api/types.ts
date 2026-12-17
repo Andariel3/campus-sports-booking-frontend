@@ -18,8 +18,18 @@ export type Reservation = Schemas["ReservationRead"] & {
   amount?: number;
   resourceName?: string;
   totalPrice?: number;
+  /** Seria săptămânală din care face parte (IP-70); lipsește la rezervările simple */
+  seriesId?: string | null;
 };
 export type ReservationCreate = Schemas["ReservationCreate"];
+export type RecurringReservationCreate = {
+  resourceId: number;
+  start: string;
+  end: string;
+  /** Numărul total de săptămâni, inclusiv prima apariție (2–8) */
+  weeks: number;
+};
+export type RecurringSeries = { seriesId: string; reservations: Reservation[] };
 export type Lobby = Schemas["LobbyRead"];
 export type WaitlistInfo = Schemas["WaitlistRead"];
 export type OpenLobby = Schemas["OpenLobby"];
