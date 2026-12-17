@@ -67,6 +67,20 @@ export function AppFooter() {
           <p>© {currentYear} USV Sport · Universitatea „Ștefan cel Mare” din Suceava</p>
           <p>Rezervări online pentru studenți și cadre didactice</p>
         </div>
+
+        <p className="md:col-span-12 text-[11px] leading-relaxed text-paper/70">
+          Fotografii: Mgeoffroy, MargaritaAnisimova, TheRegentsInternationalSchoolBangkok, SaHUoeu WHSK SHA ·
+          Wikimedia Commons,{" "}
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/deed.ro"
+            target="_blank"
+            rel="noreferrer"
+            className="link-draw pb-0.5 text-paper/85 hover:text-paper"
+          >
+            CC BY-SA
+          </a>
+          , decupate și redimensionate.
+        </p>
       </div>
     </footer>
   );

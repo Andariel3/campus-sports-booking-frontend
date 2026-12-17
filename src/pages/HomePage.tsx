@@ -4,11 +4,11 @@ import { MotionConfig, motion, type Variants } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { apiClient } from "@/api/client";
 import type { Resource } from "@/api/types";
-import { getSportImage } from "@/lib/sportImages";
+import { SportImage } from "@/components/SportImage";
 import { useAuth } from "@/features/auth/useAuth";
 import { LivePreview } from "@/features/landing/LivePreview";
+import { HeroParallax } from "@/components/motion/HeroParallax";
 import { Button } from "@/components/ui/button";
-import hallImg from "@/assets/teren-baschet.jpg";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
@@ -124,7 +124,9 @@ export default function HomePage() {
             {isLoading ? (
               <div className="aspect-[4/5] w-full animate-pulse rounded-[18px] bg-muted sm:aspect-[5/4] lg:aspect-[4/5] xl:aspect-[5/6]" />
             ) : (
-              <LivePreview resources={resources} isLoggedIn={Boolean(user)} />
+              <HeroParallax>
+                <LivePreview resources={resources} isLoggedIn={Boolean(user)} />
+              </HeroParallax>
             )}
           </div>
         </section>
@@ -163,10 +165,10 @@ export default function HomePage() {
                         className="group grid grid-cols-[7.5rem_1fr] items-center gap-x-5 gap-y-3 py-6 sm:grid-cols-[10rem_1fr_auto] md:grid-cols-[13rem_1fr_10rem_auto] md:gap-x-8"
                       >
                         <div className="aspect-[4/3] overflow-hidden rounded-lg bg-muted">
-                          <img
-                            src={getSportImage(r.sport, r.type)}
-                            alt={r.name}
-                            loading="lazy"
+                          <SportImage
+                            sport={r.sport}
+                            type={r.type}
+                            sizes="(min-width: 768px) 13rem, (min-width: 640px) 10rem, 7.5rem"
                             className="photo-zoom h-full w-full object-cover"
                           />
                         </div>
@@ -284,10 +286,10 @@ export default function HomePage() {
 
         {/* ────────── 5. ÎNCHIDERE ────────── */}
         <section className="relative isolate overflow-hidden bg-night text-paper" aria-labelledby="final-titlu">
-          <img
-            src={hallImg}
+          <SportImage
+            sport="baschet"
             alt=""
-            loading="lazy"
+            sizes="100vw"
             className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55"
           />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(8_26_56/0.85),rgb(8_26_56/0.35))]" />

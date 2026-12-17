@@ -6,7 +6,7 @@ import { ro } from "date-fns/locale";
 import { apiClient } from "@/api/client";
 import { useAuth } from "@/features/auth/useAuth";
 import type { Resource, AvailabilitySlot, Reservation, OpenLobby } from "@/api/types";
-import { getSportImage } from "@/lib/sportImages";
+import { SportImage } from "@/components/SportImage";
 import { DateStrip } from "@/features/availability/DateStrip";
 import { TimeSlotGrid } from "@/features/availability/TimeSlotGrid";
 import { SlotDetailsDialog } from "@/features/availability/SlotDetailsDialog";
@@ -225,7 +225,6 @@ export function BookingPage() {
     );
   }
 
-  const image = getSportImage(facility.sport, facility.type);
 
   return (
     <div className="w-full bg-background pb-12">
@@ -252,10 +251,12 @@ export function BookingPage() {
         {/* Banner Facilitate */}
         <Card className="rounded-2xl overflow-hidden border border-border/80 bg-card shadow-xs">
           <div className="relative h-44 sm:h-52 w-full overflow-hidden">
-            <img
-              src={image}
-              alt={facility.name}
+            <SportImage
+              sport={facility.sport}
+              type={facility.type}
+              sizes="(min-width: 1024px) 1024px, 100vw"
               className="h-full w-full object-cover"
+              priority
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
             <div className="absolute bottom-4 left-4 right-4 text-white flex flex-col sm:flex-row sm:items-end justify-between gap-2">
