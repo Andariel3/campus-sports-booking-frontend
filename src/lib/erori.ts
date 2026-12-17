@@ -30,8 +30,11 @@ export function mapeazaEroareApi(err: unknown): string {
 
   const detailLower = detail.toLowerCase();
 
-  // 1. Conflict (409) - Interval deja ocupat / blocat sau nume resursă duplicat
+  // 1. Conflict (409) - Email deja înregistrat, interval deja ocupat / blocat sau nume resursă duplicat
   if (status === 409 || detailLower.includes("conflict") || detailLower.includes("ocupat") || detailLower.includes("deja")) {
+    if (detailLower.includes("email")) {
+      return "Există deja un cont cu această adresă de email. Autentifică-te sau folosește alt email.";
+    }
     if (detailLower.includes("nume") || detailLower.includes("duplicate")) {
       return "Există deja o resursă cu acest nume.";
     }
