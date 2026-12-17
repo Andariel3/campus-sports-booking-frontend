@@ -501,69 +501,21 @@ export const apiClient = {
     },
   },
 
+  // IP-79: fără fallback în localStorage – un blocaj nesalvat nu mai apare ca „reușit”
   maintenance: {
     list: async (resourceId?: number): Promise<MaintenanceBlock[]> => {
-      try {
-        const rawRes = await fetch(`${API_BASE_URL}/maintenance-blocks`, {
-          headers: authHeaders(),
-        });
-        if (rawRes.ok) {
-          const blocks = (await rawRes.json()) as MaintenanceBlock[];
-          return resourceId ? blocks.filter((b) => b.resourceId === resourceId) : blocks;
-        }
-      } catch {
-        // Fallback către stocare locală
-      }
-
-      const stored = localStorage.getItem("usv_maintenance_blocks");
-      const localBlocks: MaintenanceBlock[] = stored ? JSON.parse(stored) : [];
-      return resourceId ? localBlocks.filter((b) => b.resourceId === resourceId) : localBlocks;
+      const query = resourceId ? `?resourceId=${resourceId}` : "";
+      return slotRequest<MaintenanceBlock[]>(`/maintenance-blocks${query}`);
     },
 
-    create: async (data: MaintenanceBlockCreate): Promise<MaintenanceBlock> => {
-      try {
-        const rawRes = await fetch(`${API_BASE_URL}/maintenance-blocks`, {
-          method: "POST",
-          headers: authHeaders(),
-          body: JSON.stringify(data),
-        });
-        if (rawRes.ok) {
-          return (await rawRes.json()) as MaintenanceBlock;
-        }
-      } catch {
-        // Fallback către stocare locală
-      }
-
-      const stored = localStorage.getItem("usv_maintenance_blocks");
-      const localBlocks: MaintenanceBlock[] = stored ? JSON.parse(stored) : [];
-      const newBlock: MaintenanceBlock = {
-        id: Date.now(),
-        resourceId: data.resourceId,
-        start: data.start,
-        end: data.end,
-        reason: data.reason || "Mentenanță tehnică",
-      };
-      localBlocks.push(newBlock);
-      localStorage.setItem("usv_maintenance_blocks", JSON.stringify(localBlocks));
-      return newBlock;
-    },
+    create: async (data: MaintenanceBlockCreate): Promise<MaintenanceBlock> =>
+      slotRequest<MaintenanceBlock>("/maintenance-blocks", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
 
     delete: async (blockId: number): Promise<void> => {
-      try {
-        await fetch(`${API_BASE_URL}/maintenance-blocks/${blockId}`, {
-          method: "DELETE",
-          headers: authHeaders(),
-        });
-      } catch {
-        // Fallback
-      }
-
-      const stored = localStorage.getItem("usv_maintenance_blocks");
-      if (stored) {
-        const localBlocks: MaintenanceBlock[] = JSON.parse(stored);
-        const filtered = localBlocks.filter((b) => b.id !== blockId);
-        localStorage.setItem("usv_maintenance_blocks", JSON.stringify(filtered));
-      }
+      await slotRequest<void>(`/maintenance-blocks/${blockId}`, { method: "DELETE" });
     },
   },
 
