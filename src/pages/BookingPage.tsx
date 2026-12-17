@@ -85,6 +85,7 @@ export function BookingPage() {
   const {
     data: slots = [],
     isLoading: isLoadingSlots,
+    isError: isSlotsError,
     isFetching: isFetchingSlots,
     refetch: refetchSlots,
   } = useAvailability({
@@ -267,7 +268,7 @@ export function BookingPage() {
                 <p className="text-xs sm:text-sm text-slate-200 mt-0.5">
                   {facility.openHour && facility.closeHour
                     ? `${facility.openHour} – ${facility.closeHour}`
-                    : "08:00 – 20:00"}{" "}
+                    : "Program nestabilit"}{" "}
                   · {facility.pricePerHour} lei / oră
                 </p>
               </div>
@@ -315,7 +316,10 @@ export function BookingPage() {
                 {format(selectedDate, "EEEE, d MMMM yyyy", { locale: ro })}
               </h2>
               <span className="text-xs text-muted-foreground font-medium">
-                {facility.openHour || "08:00"} – {facility.closeHour || "20:00"} · {facility.pricePerHour} lei / oră
+                {facility.openHour && facility.closeHour
+                  ? `${facility.openHour} – ${facility.closeHour}`
+                  : "Program nestabilit"}{" "}
+                · {facility.pricePerHour} lei / oră
               </span>
             </div>
           </div>
@@ -397,6 +401,8 @@ export function BookingPage() {
             }
             onlyOpenLobbies={onlyOpenLobbies}
             isLoading={isLoadingSlots}
+            isError={isSlotsError}
+            onRetry={() => refetchSlots()}
           />
         </Card>
 
