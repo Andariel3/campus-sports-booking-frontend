@@ -1,11 +1,23 @@
 import { useEffect, useState, ReactNode, useCallback } from "react";
 import type { User, UserRole } from "@/api/types";
-import { apiClient } from "@/api/client";
+import { apiClient, handleUnauthorized } from "@/api/client";
 import { mapeazaEroareApi } from "@/lib/erori";
 import { AuthContext } from "./authContextDefinition";
 
 const TOKEN_KEY = "usv_token";
 const USER_KEY = "usv_user";
+// setTimeout acceptă cel mult ~24,8 zile
+const MAX_TIMEOUT_MS = 2_147_483_647;
+
+/** Momentul expirării tokenului JWT (claim-ul exp), în ms; null dacă nu se poate citi. */
+function tokenExpiresAt(jwt: string): number | null {
+  try {
+    const payload = JSON.parse(atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof payload.exp === "number" ? payload.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => {
@@ -57,6 +69,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     refreshUser();
   }, [refreshUser]);
+
+  // IP-84: când tokenul expiră, utilizatorul ajunge la /login?expirat=1 chiar dacă
+  // nu face nicio cerere (ex. pagina rămasă deschisă peste ora de expirare)
+  useEffect(() => {
+    if (!token) return;
+    const expiresAt = tokenExpiresAt(token);
+    if (expiresAt === null) return;
+    const expire = () => handleUnauthorized(401);
+    const delay = expiresAt - Date.now();
+    if (delay <= 0) {
+      expire();
+      return;
+    }
+    const timer = window.setTimeout(expire, Math.min(delay, MAX_TIMEOUT_MS));
+    return () => window.clearTimeout(timer);
+  }, [token]);
 
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     try {

@@ -29,6 +29,7 @@ import { AdminBookingsList } from "@/features/admin/AdminBookingsList";
 import { AdminUsersList } from "@/features/admin/AdminUsersList";
 import { MaintenanceModal } from "@/features/admin/MaintenanceModal";
 import { MonthlyReportModal } from "@/features/reports/MonthlyReportModal";
+import { apiFetch } from "@/api/client";
 
 interface Resource {
   id: number;
@@ -68,7 +69,7 @@ export default function DashboardPage() {
   const { data: resources = [], isLoading, isError, refetch, isFetching } = useQuery<Resource[]>({
     queryKey: ["admin-resources"],
     queryFn: async () => {
-      const res = await fetch("/api/v1/resources");
+      const res = await apiFetch("/api/v1/resources");
       if (!res.ok) throw new Error("Eroare la citirea bazei de date");
       return res.json();
     },
@@ -110,7 +111,7 @@ export default function DashboardPage() {
         closeHour: payload.closeHour || null,
       };
 
-      const res = await fetch("/api/v1/resources", {
+      const res = await apiFetch("/api/v1/resources", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -145,7 +146,7 @@ export default function DashboardPage() {
         closeHour: payload.closeHour || null,
       };
 
-      const res = await fetch(`/api/v1/resources/${id}`, {
+      const res = await apiFetch(`/api/v1/resources/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -172,7 +173,7 @@ export default function DashboardPage() {
   // 4. DELETE /api/v1/resources/{id}
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      const res = await fetch(`/api/v1/resources/${id}`, {
+      const res = await apiFetch(`/api/v1/resources/${id}`, {
         method: "DELETE",
       });
       if (!res.ok) {
