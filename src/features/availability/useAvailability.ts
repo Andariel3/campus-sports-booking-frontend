@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient, API_BASE_URL, authHeaders, getAuthToken } from "@/api/client";
-import type { AvailabilitySlot, SlotStatus } from "@/api/types";
+import type { AvailabilitySlot } from "@/api/types";
 
 export interface UseAvailabilityOptions {
   resourceId: number;
@@ -111,102 +111,68 @@ export function useAvailability({ resourceId, dateStr, enabled = true }: UseAvai
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
     staleTime: 3000,
+    // IP-80: o zi fără program rămâne goală, iar o eroare rămâne eroare (TimeSlotGrid afișează
+    // starea potrivită). Înainte se generau 14 intervale „libere” inventate, respinse la confirmare.
     queryFn: async (): Promise<AvailabilitySlot[]> => {
-      try {
-        const rawRes = await fetch(
-          `${API_BASE_URL}/resources/${resourceId}/availability?date=${dateStr}`,
-          {
-            headers: authHeaders(),
-          }
-        );
-
-        if (!rawRes.ok) {
-          return generareSloturiImplicite(dateStr);
+      const rawRes = await fetch(
+        `${API_BASE_URL}/resources/${resourceId}/availability?date=${dateStr}`,
+        {
+          headers: authHeaders(),
         }
+      );
 
-        const data = await rawRes.json();
-        const rawSlots = data.slots || (Array.isArray(data) ? data : []);
-
-        const maintenanceBlocks = await apiClient.maintenance.list(resourceId).catch(() => []);
-
-        if (rawSlots.length > 0) {
-          const now = new Date();
-          return rawSlots.map((s: AvailabilitySlot & { start: string; end: string }) => {
-            const startDate = new Date(s.start);
-            const endDate = new Date(s.end);
-            const startHour = startDate.getHours();
-            const endHour = endDate.getHours();
-            let status = s.status;
-
-            // Verificare dacă slotul se suprapune cu un blocaj activ de mentenanță
-            const isBlockedByMaintenance = maintenanceBlocks.some((b) => {
-              const bStart = new Date(b.start).getTime();
-              const bEnd = new Date(b.end).getTime();
-              const sStart = startDate.getTime();
-              const sEnd = endDate.getTime();
-              return sStart < bEnd && sEnd > bStart;
-            });
-
-            if (isBlockedByMaintenance) {
-              status = "mentenanta";
-            } else if (startDate < now && status === "liber") {
-              // Dacă este astăzi și ora a trecut deja, marcăm ca ocupat
-              status = "ocupat";
-            }
-
-            // pentru intervalele rezervate: echipa (deschis) și lista de așteptare (ocupat)
-            const reserved = status === "deschis" || status === "ocupat";
-            return {
-              start: s.start,
-              end: s.end,
-              startHour,
-              endHour,
-              status,
-              reservationId: reserved ? s.reservationId : null,
-              organizerName: s.organizerName,
-              spotsRemaining: s.spotsRemaining,
-              isCurrentUserJoined: s.isCurrentUserJoined,
-              capacity: s.capacity,
-              filled: s.filled,
-              waitlistCount: s.waitlistCount,
-            };
-          });
-        }
-
-        return generareSloturiImplicite(dateStr);
-      } catch {
-        return generareSloturiImplicite(dateStr);
+      if (!rawRes.ok) {
+        throw new Error("Nu am putut încărca orarul pentru această zi.");
       }
+
+      const data = await rawRes.json();
+      const rawSlots = data.slots || (Array.isArray(data) ? data : []);
+
+      const maintenanceBlocks = await apiClient.maintenance.list(resourceId).catch(() => []);
+
+      const now = new Date();
+      return rawSlots.map((s: AvailabilitySlot & { start: string; end: string }) => {
+        const startDate = new Date(s.start);
+        const endDate = new Date(s.end);
+        const startHour = startDate.getHours();
+        const endHour = endDate.getHours();
+        let status = s.status;
+
+        // Verificare dacă slotul se suprapune cu un blocaj activ de mentenanță
+        const isBlockedByMaintenance = maintenanceBlocks.some((b) => {
+          const bStart = new Date(b.start).getTime();
+          const bEnd = new Date(b.end).getTime();
+          const sStart = startDate.getTime();
+          const sEnd = endDate.getTime();
+          return sStart < bEnd && sEnd > bStart;
+        });
+
+        if (isBlockedByMaintenance) {
+          status = "mentenanta";
+        } else if (startDate < now && status === "liber") {
+          // Dacă este astăzi și ora a trecut deja, marcăm ca ocupat
+          status = "ocupat";
+        }
+
+        // pentru intervalele rezervate: echipa (deschis) și lista de așteptare (ocupat)
+        const reserved = status === "deschis" || status === "ocupat";
+        return {
+          start: s.start,
+          end: s.end,
+          startHour,
+          endHour,
+          status,
+          reservationId: reserved ? s.reservationId : null,
+          organizerName: s.organizerName,
+          spotsRemaining: s.spotsRemaining,
+          isCurrentUserJoined: s.isCurrentUserJoined,
+          capacity: s.capacity,
+          filled: s.filled,
+          waitlistCount: s.waitlistCount,
+        };
+      });
     },
   });
-}
-
-/**
- * Generează intervalele orare standard între 08:00 și 22:00 în caz de eroare temporară de rețea.
- */
-function generareSloturiImplicite(dateStr: string): AvailabilitySlot[] {
-  const slots: AvailabilitySlot[] = [];
-  const selectedDate = new Date(dateStr);
-  const now = new Date();
-  const isToday =
-    selectedDate.getFullYear() === now.getFullYear() &&
-    selectedDate.getMonth() === now.getMonth() &&
-    selectedDate.getDate() === now.getDate();
-
-  for (let hour = 8; hour < 22; hour++) {
-    let status: SlotStatus = "liber";
-    if (isToday && hour <= now.getHours()) {
-      status = "ocupat";
-    }
-
-    slots.push({
-      startHour: hour,
-      endHour: hour + 1,
-      status,
-    });
-  }
-
-  return slots;
 }
 
 export default useAvailability;
