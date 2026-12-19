@@ -12,6 +12,8 @@ import { TimeSlotGrid } from "@/features/availability/TimeSlotGrid";
 import { SlotDetailsDialog } from "@/features/availability/SlotDetailsDialog";
 import { OpenLobbiesSection } from "@/features/availability/OpenLobbiesSection";
 import { PoolLaneSelector } from "@/features/availability/PoolLaneSelector";
+import { VenueExplorer } from "@/features/availability/VenueExplorer";
+import { getVenueKind, getVenueZones, VENUE_LABEL } from "@/components/three/venues";
 import { getSportKind } from "@/lib/sportImages";
 import { useAvailability, notifyAvailabilityChange } from "@/features/availability/useAvailability";
 import { BookingVerificationModal } from "@/features/reservations/BookingVerificationModal";
@@ -92,6 +94,17 @@ export function BookingPage() {
   const selectedLane = isPool && lane && lane.resourceId === facility?.id ? lane.number : null;
   const laneMissing = isPool && selectedLane === null;
 
+  // Teren / sală: zona aleasă în vederea 3D (teren întreg, o jumătate, o zonă a sălii)
+  const venueKind = facility ? getVenueKind(facility) : "football";
+  const venueZones = useMemo(() => getVenueZones(venueKind), [venueKind]);
+  const [zonePick, setZonePick] = useState<{ resourceId: number; id: string } | null>(null);
+  const selectedZoneId =
+    zonePick && zonePick.resourceId === facility?.id ? zonePick.id : (venueZones[0]?.id ?? null);
+  const selectedZoneLabel =
+    !isPool && venueZones.length > 1
+      ? (venueZones.find((z) => z.id === selectedZoneId)?.label ?? null)
+      : null;
+
   // Preluare disponibilitate orar prin hook-ul dedicat cu polling scurt și SSE/BroadcastChannel
   const {
     data: slots = [],
@@ -104,6 +117,11 @@ export function BookingPage() {
     dateStr,
     enabled: Boolean(targetResourceId),
   });
+
+  const freeSlots = slots.filter((s) => s.status === "liber").length;
+  const availabilityText = isLoadingSlots
+    ? "se încarcă…"
+    : `${freeSlots} ${freeSlots === 1 ? "interval liber" : "intervale libere"} · ${format(selectedDate, "d MMM", { locale: ro })}`;
 
   // Calcul rezervări curente pentru student
   const { data: myReservations = [] } = useQuery({
@@ -320,6 +338,31 @@ export function BookingPage() {
               laneCount={laneCount}
               selectedLane={selectedLane}
               onSelectLane={(n) => setLane({ resourceId: facility.id, number: n })}
+              availability={availabilityText}
+              description={facility.description}
+            />
+          </Card>
+        )}
+
+        {/* ───── Teren / sală: vederea 3D explodată și alegerea zonei ───── */}
+        {!isPool && (
+          <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-4">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
+                Explorează {VENUE_LABEL[venueKind].toLowerCase()}
+              </span>
+              <h2 className="text-lg sm:text-xl font-extrabold text-foreground mt-0.5">
+                {selectedZoneLabel ?? facility.name}
+              </h2>
+            </div>
+            <VenueExplorer
+              kind={venueKind}
+              zones={venueZones}
+              selectedZone={selectedZoneId}
+              onSelectZone={(id) => setZonePick({ resourceId: facility.id, id })}
+              zonesLabel="Alege zona terenului"
+              availability={availabilityText}
+              description={facility.description}
             />
           </Card>
         )}
@@ -466,6 +509,9 @@ export function BookingPage() {
                     {selectedLane ? `Culoarul ${selectedLane}` : "Alege un culoar din bazin"}
                   </p>
                 )}
+                {selectedZoneLabel && (
+                  <p className="text-xs font-semibold mt-1 text-primary">{selectedZoneLabel}</p>
+                )}
               </div>
 
               <div className="sm:text-right">
@@ -573,6 +619,7 @@ export function BookingPage() {
           selectedDate={selectedDate}
           selectedSlot={selectedSlot}
           lane={selectedLane}
+          zone={selectedZoneLabel}
           totalPrice={totalPrice}
           isSubmitting={createReservationMutation.isPending}
           errorMessage={createReservationMutation.error ? (createReservationMutation.error as Error).message : null}
