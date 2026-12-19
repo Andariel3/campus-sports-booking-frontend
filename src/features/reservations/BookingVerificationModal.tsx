@@ -14,7 +14,8 @@ import {
   ArrowRight,
   Users,
   Repeat,
-  Waves
+  Waves,
+  MapPin
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,8 @@ interface BookingVerificationModalProps {
   selectedSlot: AvailabilitySlot | null;
   /** Bazin: culoarul ales (null = nu se aplică) */
   lane?: number | null;
+  /** Teren / sală: zona aleasă în vederea 3D (ex. „Jumătatea A”); null = nu se aplică */
+  zone?: string | null;
   totalPrice: number;
   isSubmitting?: boolean;
   studentReservationsCount?: number;
@@ -60,6 +63,7 @@ export function BookingVerificationModal({
   selectedDate,
   selectedSlot,
   lane = null,
+  zone = null,
   totalPrice,
   isSubmitting = false,
   studentReservationsCount = 2,
@@ -157,6 +161,16 @@ export function BookingVerificationModal({
                     Culoar
                   </span>
                   <span className="font-bold text-slate-900">Culoarul {lane}</span>
+                </div>
+              )}
+
+              {zone !== null && (
+                <div className="flex items-center justify-between py-1 border-t border-slate-200/60">
+                  <span className="flex items-center gap-2 text-slate-500 font-medium">
+                    <MapPin className="h-4 w-4 text-primary" />
+                    Zonă
+                  </span>
+                  <span className="font-bold text-slate-900">{zone}</span>
                 </div>
               )}
 

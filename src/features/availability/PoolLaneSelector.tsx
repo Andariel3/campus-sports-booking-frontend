@@ -1,8 +1,10 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { motion, useReducedMotion, useSpring } from "framer-motion";
 import { RotateCcw, Waves } from "lucide-react";
 import { useFinePointer } from "@/components/motion/useFinePointer";
 import { cn } from "@/lib/utils";
+import { getLaneZones } from "@/components/three/venues";
+import { VenueExplorer } from "./VenueExplorer";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const DURATION = 1.9;
@@ -20,6 +22,37 @@ interface PoolLaneSelectorProps {
   laneCount: number;
   selectedLane: number | null;
   onSelectLane: (lane: number) => void;
+  /** text pentru pinul de disponibilitate din vederea 3D */
+  availability?: string;
+  description?: string | null;
+}
+
+/**
+ * Alegerea culoarului: vederea 3D explodată (WebGL, încărcată leneș), cu selectorul de culoare
+ * dedesubt. Fără WebGL rămâne planul 2D de mai jos.
+ */
+export function PoolLaneSelector({ laneCount, selectedLane, onSelectLane, availability, description }: PoolLaneSelectorProps) {
+  const zones = useMemo(() => getLaneZones(laneCount), [laneCount]);
+  return (
+    <div className="space-y-3">
+      <VenueExplorer
+        kind="pool"
+        zones={zones}
+        selectedZone={selectedLane ? String(selectedLane) : null}
+        onSelectZone={(id) => onSelectLane(Number(id))}
+        zonesLabel="Alege culoarul de înot"
+        icon={<Waves className="h-3 w-3" aria-hidden="true" />}
+        availability={availability}
+        description={description}
+        fallback={<PoolLaneSelector2D laneCount={laneCount} selectedLane={selectedLane} onSelectLane={onSelectLane} />}
+      />
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {selectedLane
+          ? `Ai ales culoarul ${selectedLane} din ${laneCount}.`
+          : `Atinge un culoar din bazin (1–${laneCount}) pentru a-l alege.`}
+      </p>
+    </div>
+  );
 }
 
 /**
@@ -27,7 +60,7 @@ interface PoolLaneSelectorProps {
  * într-o vedere de sus înclinată, iar fiecare culoar se poate alege direct.
  * Cu prefers-reduced-motion se afișează direct planul static, fără animație și fără înclinare.
  */
-export function PoolLaneSelector({ laneCount, selectedLane, onSelectLane }: PoolLaneSelectorProps) {
+function PoolLaneSelector2D({ laneCount, selectedLane, onSelectLane }: Omit<PoolLaneSelectorProps, "availability" | "description">) {
   const reduce = useReducedMotion() ?? false;
   const finePointer = useFinePointer();
   const [playKey, setPlayKey] = useState(0);
@@ -215,12 +248,6 @@ export function PoolLaneSelector({ laneCount, selectedLane, onSelectLane }: Pool
           </button>
         )}
       </div>
-
-      <p className="text-xs text-muted-foreground" aria-live="polite">
-        {selectedLane
-          ? `Ai ales culoarul ${selectedLane} din ${laneCount}.`
-          : `Atinge un culoar din bazin (1–${laneCount}) pentru a-l alege.`}
-      </p>
     </div>
   );
 }
