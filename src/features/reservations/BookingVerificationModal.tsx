@@ -13,7 +13,8 @@ import {
   CheckCircle2,
   ArrowRight,
   Users,
-  Repeat
+  Repeat,
+  Waves
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,8 @@ interface BookingVerificationModalProps {
   facility: Resource;
   selectedDate: Date;
   selectedSlot: AvailabilitySlot | null;
+  /** Bazin: culoarul ales (null = nu se aplică) */
+  lane?: number | null;
   totalPrice: number;
   isSubmitting?: boolean;
   studentReservationsCount?: number;
@@ -56,6 +59,7 @@ export function BookingVerificationModal({
   facility,
   selectedDate,
   selectedSlot,
+  lane = null,
   totalPrice,
   isSubmitting = false,
   studentReservationsCount = 2,
@@ -145,6 +149,16 @@ export function BookingVerificationModal({
                   </span>
                 </div>
               </div>
+
+              {lane !== null && (
+                <div className="flex items-center justify-between py-1 border-t border-slate-200/60">
+                  <span className="flex items-center gap-2 text-slate-500 font-medium">
+                    <Waves className="h-4 w-4 text-primary" />
+                    Culoar
+                  </span>
+                  <span className="font-bold text-slate-900">Culoarul {lane}</span>
+                </div>
+              )}
 
               <div className="flex items-center justify-between py-1 border-t border-slate-200/60">
                 <span className="flex items-center gap-2 text-slate-500 font-medium">
