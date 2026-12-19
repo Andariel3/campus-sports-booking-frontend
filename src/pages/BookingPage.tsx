@@ -11,6 +11,8 @@ import { DateStrip } from "@/features/availability/DateStrip";
 import { TimeSlotGrid } from "@/features/availability/TimeSlotGrid";
 import { SlotDetailsDialog } from "@/features/availability/SlotDetailsDialog";
 import { OpenLobbiesSection } from "@/features/availability/OpenLobbiesSection";
+import { PoolLaneSelector } from "@/features/availability/PoolLaneSelector";
+import { getSportKind } from "@/lib/sportImages";
 import { useAvailability, notifyAvailabilityChange } from "@/features/availability/useAvailability";
 import { BookingVerificationModal } from "@/features/reservations/BookingVerificationModal";
 import { BookingConfirmationView } from "@/features/reservations/BookingConfirmationView";
@@ -82,6 +84,13 @@ export function BookingPage() {
   }, [resources, parsedId]);
 
   const targetResourceId = facility?.id ?? parsedId ?? 1;
+
+  // Bazin: studentul își alege culoarul (numărul de culoare din descriere, implicit 6)
+  const isPool = facility ? getSportKind(facility.sport, facility.type) === "inot" : false;
+  const laneCount = Number(facility?.description?.match(/(\d+)\s*culoar/i)?.[1]) || 6;
+  const [lane, setLane] = useState<{ resourceId: number; number: number } | null>(null);
+  const selectedLane = isPool && lane && lane.resourceId === facility?.id ? lane.number : null;
+  const laneMissing = isPool && selectedLane === null;
 
   // Preluare disponibilitate orar prin hook-ul dedicat cu polling scurt și SSE/BroadcastChannel
   const {
@@ -200,7 +209,7 @@ export function BookingPage() {
   };
 
   const handleOpenVerification = () => {
-    if (!selectedSlot || !facility) return;
+    if (!selectedSlot || !facility || laneMissing) return;
     setIsVerificationOpen(true);
   };
 
@@ -295,6 +304,25 @@ export function BookingPage() {
             </div>
           </div>
         </Card>
+
+        {/* ───── Bazin: alegerea culoarului în vedere 3D ───── */}
+        {isPool && (
+          <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-4">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
+                Alege culoarul
+              </span>
+              <h2 className="text-lg sm:text-xl font-extrabold text-foreground mt-0.5">
+                {selectedLane ? `Culoarul ${selectedLane}` : `${laneCount} culoare disponibile`}
+              </h2>
+            </div>
+            <PoolLaneSelector
+              laneCount={laneCount}
+              selectedLane={selectedLane}
+              onSelectLane={(n) => setLane({ resourceId: facility.id, number: n })}
+            />
+          </Card>
+        )}
 
         {/* Notificare cont blocat sau limită atinsă */}
         {isBlocked && (
@@ -433,6 +461,11 @@ export function BookingPage() {
                     ? `${format(selectedDate, "EEE d MMM", { locale: ro })} · ${String(selectedSlot.startHour).padStart(2, "0")}:00 – ${String(selectedSlot.endHour).padStart(2, "0")}:00`
                     : "Alege un interval orar liber din grila de mai sus"}
                 </p>
+                {isPool && (
+                  <p className={`text-xs font-semibold mt-1 ${selectedLane ? "text-primary" : "text-amber-700"}`}>
+                    {selectedLane ? `Culoarul ${selectedLane}` : "Alege un culoar din bazin"}
+                  </p>
+                )}
               </div>
 
               <div className="sm:text-right">
@@ -516,7 +549,7 @@ export function BookingPage() {
             {/* Buton confirmare */}
             <Button
               onClick={handleOpenVerification}
-              disabled={!selectedSlot || isLimitReached || isBlocked}
+              disabled={!selectedSlot || laneMissing || isLimitReached || isBlocked}
               className="w-full h-12 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm transition-all disabled:opacity-50"
             >
               Confirmă rezervarea
@@ -539,6 +572,7 @@ export function BookingPage() {
           facility={facility}
           selectedDate={selectedDate}
           selectedSlot={selectedSlot}
+          lane={selectedLane}
           totalPrice={totalPrice}
           isSubmitting={createReservationMutation.isPending}
           errorMessage={createReservationMutation.error ? (createReservationMutation.error as Error).message : null}
